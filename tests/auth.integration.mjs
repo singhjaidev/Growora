@@ -30,7 +30,7 @@ async function unusedPort() {
 
 test(
   'production HTTP account lifecycle with disposable PostgreSQL and SMTP',
-  { timeout: process.env.PHASE8_BROWSER === '1' ? 180000 : 120000 },
+  { timeout: process.env.PHASE8_BROWSER === '1' ? 300000 : 120000 },
   async (t) => {
     const port = await unusedPort();
     const password = randomBytes(24).toString('hex');

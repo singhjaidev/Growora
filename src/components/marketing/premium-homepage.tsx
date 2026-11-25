@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import Link from 'next/link';
 import {
   useEffect,
@@ -229,186 +230,498 @@ function Heading({
   );
 }
 function Company() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const imageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (mediaQuery.matches) return;
+
+    let rafId: number;
+    const updateScale = () => {
+      const section = sectionRef.current;
+      const imageWrap = imageRef.current;
+      if (!section || !imageWrap) return;
+
+      const rect = section.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+
+      if (rect.bottom > 0 && rect.top < viewportHeight) {
+        const progress = Math.min(
+          Math.max((viewportHeight - rect.top) / (viewportHeight + rect.height * 0.5), 0),
+          1,
+        );
+        const scale = 1.055 - 0.055 * progress;
+        imageWrap.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateScale);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    updateScale();
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      cancelAnimationFrame(rafId);
+    };
+  }, []);
+
   return (
-    <section className={`${s.companySection} ${s.companySpotlight}`} id="about-growora">
-      <div className={`${s.container} ${s.companyStageNew}`}>
-        <div className={s.companyManifestoCenter}>
-          <Label>MEET GROWORA</Label>
-          <h2>
-            Your enquiries. Your team.
+    <section
+      ref={sectionRef}
+      className={s.teamPhoto_section}
+      id="about-growora"
+      aria-labelledby="company-title"
+    >
+      {/* Right Photographic Visual: Stretched all the way to the far right corner of the section */}
+      <div className={s.teamPhoto_visualCol} aria-hidden="true">
+        <div className={s.teamPhoto_imageWrapper} ref={imageRef}>
+          <Image
+            src="/images/growora-team-collaboration.webp"
+            alt="Growora team collaborating around a laptop in a modern green workspace"
+            fill
+            sizes="(max-width: 768px) 100vw, 72vw"
+            className={s.teamPhoto_image}
+            priority={false}
+          />
+        </div>
+        {/* Edge dissolving gradient overlays matching the target reference */}
+        <div className={s.teamPhoto_blendLeft} />
+        <div className={s.teamPhoto_blendBottom} />
+        <div className={s.teamPhoto_blendTop} />
+      </div>
+
+      {/* Left Content Container: Aligned with the navbar container */}
+      <div className={s.teamPhoto_container}>
+        <div className={s.teamPhoto_contentCol}>
+          <div className={s.teamPhoto_eyebrow}>
+            <span className={s.teamPhoto_eyebrowDot} aria-hidden="true" />
+            <span>BUILT FOR CUSTOMER-FOCUSED TEAMS</span>
+          </div>
+
+          <h2 id="company-title" className={s.teamPhoto_heading}>
+            Your enquiries.
             <br />
-            <em>One place to move forward.</em>
+            Your team.
+            <br />
+            <em className={s.teamPhoto_headingEm}>One place to move forward.</em>
           </h2>
-          <p>
-            Growora brings customer enquiries, the people responsible and the next action into one
-            shared workspace. So a promising conversation always has somewhere to go.
+
+          <p className={s.teamPhoto_description}>
+            Growora brings customer enquiries, the people responsible, and the next action into
+            one shared workspace. So a promising conversation always has somewhere to go.
           </p>
-          <div className={s.companyAudiencePill}>
-            <Users size={18} />
-            <span>Built for service businesses, agencies and small sales teams</span>
-          </div>
-        </div>
 
-        <div className={s.companyHorizontalBoard} aria-label="An example connected opportunity">
-          <div className={s.boardCard}>
-            <div className={s.boardCardTop}>
-              <span className={s.boardStepBadge}>01 · CAPTURE</span>
-              <Inbox size={18} className={s.boardIcon} />
-            </div>
-            <small>THE ENQUIRY</small>
-            <h3>“We’re ready for a new website.”</h3>
-            <p>Northline Studio · Project brief received</p>
-            <div className={s.storyChips}>
-              <span>£7,500 budget</span>
-              <span>Within 30 days</span>
-            </div>
-            <div className={s.boardCardFooter}>
-              <span className={s.statusDotActive} />
-              <span>Inbound enquiry confirmed</span>
-            </div>
+          <div className={s.teamPhoto_actions}>
+            <Link href="/how-it-works" className={s.teamPhoto_primaryBtn}>
+              <span>See how it works</span>
+              <ArrowUpRight size={15} />
+            </Link>
+            <Link href="#features" className={s.teamPhoto_ghostLink}>
+              <span>Explore the workspace</span>
+            </Link>
           </div>
-
-          <div className={s.boardCard}>
-            <div className={s.boardCardTop}>
-              <span className={s.boardStepBadge}>02 · ASSIGN</span>
-              <Avatar name="JL" />
-            </div>
-            <small>THE OWNER</small>
-            <h3>Jamie takes responsibility.</h3>
-            <p>One direct owner. The full context inherited.</p>
-            <div className={s.storyChips}>
-              <span>Lead Partner</span>
-              <span>Context synced</span>
-            </div>
-            <div className={s.boardCardFooter}>
-              <Check size={14} className={s.checkMint} />
-              <span>Ownership accepted in 4m</span>
-            </div>
-          </div>
-
-          <div className={`${s.boardCard} ${s.boardCardFeatured}`}>
-            <div className={s.boardCardTop}>
-              <span className={s.boardStepBadgeLight}>03 · NEXT STEP</span>
-              <CalendarDays size={18} className={s.boardIconLight} />
-            </div>
-            <small>FORWARD MOMENTUM</small>
-            <h3>A discovery conversation.</h3>
-            <p>Original brief and requirements attached.</p>
-            <div className={s.storyChipsLight}>
-              <span>Thu 2:00 PM</span>
-              <span>Prep brief synced</span>
-            </div>
-            <div className={s.boardCardFooterLight}>
-              <CircleCheck size={14} />
-              <span>Next step locked & tracked</span>
-            </div>
-          </div>
-        </div>
-
-        <div className={s.storyFootCenter}>
-          <CircleCheck size={18} /> Less searching across inboxes. More conversations moving forward.
         </div>
       </div>
     </section>
   );
 }
+
 function Problems() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const card0Ref = useRef<HTMLElement>(null);
+  const card1Ref = useRef<HTMLElement>(null);
+  const card2Ref = useRef<HTMLElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    let rafId: number | null = null;
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+
+        // Desktop scroll progress
+        if (window.innerWidth >= 900) {
+          const rect = el.getBoundingClientRect();
+          const scrollDistance = el.offsetHeight - window.innerHeight;
+          if (scrollDistance <= 0) return;
+
+          // Normalized scroll position through this contained section
+          const progress = Math.max(0, Math.min(1, -rect.top / scrollDistance));
+
+          let next = 0;
+          if (progress >= 0.65) {
+            next = 2;
+          } else if (progress >= 0.32) {
+            next = 1;
+          } else {
+            next = 0;
+          }
+
+          setActiveIndex((prev) => (prev !== next ? next : prev));
+        } else {
+          // Mobile: focus card closest to center of viewport
+          const cards = [card0Ref.current, card1Ref.current, card2Ref.current];
+          const midY = window.innerHeight * 0.45;
+          let closestIndex = 0;
+          let closestDist = Infinity;
+
+          cards.forEach((card, idx) => {
+            if (!card) return;
+            const r = card.getBoundingClientRect();
+            const cardMid = r.top + r.height / 2;
+            const dist = Math.abs(cardMid - midY);
+            if (dist < closestDist) {
+              closestDist = dist;
+              closestIndex = idx;
+            }
+          });
+
+          setActiveIndex((prev) => (prev !== closestIndex ? closestIndex : prev));
+        }
+      });
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    onScroll();
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const getCardClass = (idx: number) => {
+    const diff = idx - activeIndex;
+    if (diff === 0) return `${s.stackedCard} ${s.cardFront}`;
+    if (diff === 1) return `${s.stackedCard} ${s.cardBehind1}`;
+    if (diff === 2) return `${s.stackedCard} ${s.cardBehind2}`;
+    if (diff === -1) return `${s.stackedCard} ${s.cardPast1}`;
+    return `${s.stackedCard} ${s.cardPast2}`;
+  };
+
   return (
-    <section className={`${s.section} ${s.problemsSection}`}>
-      <div className={s.container}>
-        <Heading
-          label="GOOD ENQUIRIES DESERVE BETTER"
-          title="Every missed follow-up is a missed opportunity."
-          center
-        />
-        <div className={s.problemGrid}>
-          {[
-            {
-              icon: Inbox,
-              title: 'Scattered enquiries',
-              copy: 'Bring every enquiry and its details into one place.',
-              lines: ['Website enquiry', 'Email conversation', 'Another spreadsheet'],
-            },
-            {
-              icon: Clock3,
-              title: 'Missed follow-ups',
-              copy: 'Keep the next action visible before a good lead goes quiet.',
-              lines: ['Reply to Alex Morgan', 'Follow-up overdue', 'Opportunity cooling'],
-            },
-            {
-              icon: Users,
-              title: 'Unclear ownership',
-              copy: 'Give every opportunity an owner who knows what comes next.',
-              lines: ['New project enquiry', 'Owner: unassigned', 'Who’s picking this up?'],
-            },
-          ].map((p, i) => (
+    <section
+      ref={sectionRef}
+      className={s.problemsSection}
+      id="friction"
+      aria-labelledby="friction-title"
+    >
+      <div className={s.problemsStickyStage}>
+        <div className={s.problemsContainer}>
+          <div className={s.problemsHeading}>
+            <Label>GOOD ENQUIRIES DESERVE BETTER</Label>
+            <h2 id="friction-title">Every missed follow-up is a missed opportunity.</h2>
+            <p className={s.problemsSubtitle}>
+              When inbound channels, response timing, and team responsibilities live in silos,
+              promising conversations fall through the cracks before they even start.
+            </p>
+          </div>
+
+          <div className={s.focusTrack} role="tablist" aria-label="Friction stages">
+            {[
+              { step: '01', title: 'Scattered enquiries' },
+              { step: '02', title: 'Missed follow-ups' },
+              { step: '03', title: 'Unclear ownership' },
+            ].map((item, idx) => (
+              <button
+                key={item.step}
+                type="button"
+                role="tab"
+                id={`friction-tab-${idx}`}
+                aria-selected={activeIndex === idx}
+                aria-controls={`friction-card-${idx}`}
+                className={`${s.focusPill} ${activeIndex === idx ? s.focusPillActive : ''}`}
+                onClick={() => setActiveIndex(idx)}
+              >
+                <span className={s.focusPillNumber}>{item.step}</span>
+                <span>{item.title}</span>
+                <span className={s.focusPillDot} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+
+          {/* Centered Layered Stack Stage */}
+          <div className={s.stackedStage}>
+            {/* Card 1: Scattered enquiries */}
             <article
-              className={s.problemCard}
-              key={p.title}
-              data-reveal
-              style={{ '--delay': `${i * 100}ms` } as CSSProperties}
+              ref={card0Ref}
+              id="friction-card-0"
+              role="tabpanel"
+              aria-labelledby="friction-tab-0"
+              className={getCardClass(0)}
+              onClick={() => setActiveIndex(0)}
             >
-              <div className={s.problemSculpture} data-kind={i} aria-hidden="true">
-                <div className={s.sculptureGlow} />
-                {i === 0 ? (
-                  <div className={s.enquiryStack}>
-                    {p.lines.map((line, j) => (
-                      <div
-                        className={s.enquirySheet}
-                        key={line}
-                        style={{ '--sheet': j } as CSSProperties}
-                      >
-                        {j === 0 ? (
-                          <Globe size={20} />
-                        ) : j === 1 ? (
-                          <Mail size={20} />
-                        ) : (
-                          <FileText size={20} />
-                        )}
-                        <span>{line}</span>
-                        <i />
-                        <i />
-                      </div>
-                    ))}
+              {/* Dedicated Panel Header */}
+              <div className={s.panelHeader}>
+                <div className={s.panelHeaderLeft}>
+                  <div className={s.windowDots} aria-hidden="true">
+                    <span className={s.dotRed} />
+                    <span className={s.dotAmber} />
+                    <span className={s.dotGreen} />
                   </div>
-                ) : i === 1 ? (
-                  <div className={s.followupObject}>
-                    <div className={s.clockFace}>
-                      <span className={s.clockTicks} />
-                      <i className={s.hourHand} />
-                      <i className={s.minuteHand} />
-                      <b />
-                    </div>
-                    <div className={s.reminderPlate}>
-                      <Clock3 size={17} />
-                      <span>Follow-up overdue</span>
-                      <span>!</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className={s.ownershipObject}>
-                    <div className={s.ownerConnector} />
-                    {['JL', '?', 'SC'].map((name, j) => (
-                      <div
-                        key={name}
-                        className={s.ownerTile}
-                        style={{ '--person': j } as CSSProperties}
-                      >
-                        <span>{name}</span>
-                        <i />
-                      </div>
-                    ))}
-                    <div className={s.assignmentPlate}>
-                      <Users size={17} />
-                      <span>Who’s taking the next step?</span>
-                    </div>
-                  </div>
-                )}
+                  <span className={s.headerDividerPipe} aria-hidden="true" />
+                  <span className={s.panelMetaBadge}>01 · INTAKE ARCHITECTURE</span>
+                  <span className={s.panelMetaSlash} aria-hidden="true">/</span>
+                  <strong className={s.panelTitleText}>Scattered enquiries</strong>
+                </div>
+                <div className={s.panelHeaderRight}>
+                  <span className={s.statusTagDisconnected}>
+                    <span className={s.pulseDotWarning} aria-hidden="true" />
+                    DISCONNECTED INBOXES
+                  </span>
+                  <span className={s.stepPillIndicator}>01 / 03</span>
+                </div>
               </div>
-              <h3>{p.title}</h3>
-              <p>{p.copy}</p>
+              <div className={s.panelDividerLine} />
+
+              {/* Panel Body: Two-column editorial storytelling */}
+              <div className={s.panelBodyGrid}>
+                <div className={s.editorialCol}>
+                  <span className={s.editorialKicker}>CORE OPERATIONAL FRICTION</span>
+                  <h3>Every enquiry arrives in a silo, leaving crucial context behind.</h3>
+                  <p>
+                    Website submissions sit in form databases, direct emails get trapped in personal
+                    inboxes, and spreadsheet rows fall out of sync before your team can act.
+                  </p>
+                  <div className={s.editorialMetricBadge}>
+                    <Globe size={14} className={s.metricIcon} />
+                    <span>3 disparate sources · Context fragmented across tools</span>
+                  </div>
+                </div>
+
+                <div className={s.canvasCol} aria-hidden="true">
+                  <div className={s.canvasBox}>
+                    <div className={s.canvasHeaderBar}>
+                      <span>INBOUND SOURCES</span>
+                      <span>STATUS</span>
+                    </div>
+                    <div className={s.scatteredStream}>
+                      <div className={s.scatteredItem}>
+                        <div className={s.scatteredIconBox}>
+                          <Globe size={15} />
+                        </div>
+                        <div className={s.scatteredMeta}>
+                          <strong>Website Form · Northline Studio</strong>
+                          <span>“Looking to redesign agency web platform (£7,500)”</span>
+                        </div>
+                        <span className={s.scatteredBadgeWarning}>Unread</span>
+                      </div>
+
+                      <div className={s.scatteredItem}>
+                        <div className={s.scatteredIconBox}>
+                          <Mail size={15} />
+                        </div>
+                        <div className={s.scatteredMeta}>
+                          <strong>Direct Email · Apex Creative</strong>
+                          <span>“Sarah forwarded budget inquiry to personal inbox”</span>
+                        </div>
+                        <span className={s.scatteredBadgeMuted}>Trapped in Outlook</span>
+                      </div>
+
+                      <div className={s.scatteredItem}>
+                        <div className={s.scatteredIconBox}>
+                          <FileText size={15} />
+                        </div>
+                        <div className={s.scatteredMeta}>
+                          <strong>Shared Sheet · Row 42</strong>
+                          <span>“Manual copy-paste entry, last synced 3 days ago”</span>
+                        </div>
+                        <span className={s.scatteredBadgeError}>Out of sync</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </article>
-          ))}
+
+            {/* Card 2: Missed follow-ups */}
+            <article
+              ref={card1Ref}
+              id="friction-card-1"
+              role="tabpanel"
+              aria-labelledby="friction-tab-1"
+              className={getCardClass(1)}
+              onClick={() => setActiveIndex(1)}
+            >
+              {/* Dedicated Panel Header */}
+              <div className={s.panelHeader}>
+                <div className={s.panelHeaderLeft}>
+                  <div className={s.windowDots} aria-hidden="true">
+                    <span className={s.dotRed} />
+                    <span className={s.dotAmber} />
+                    <span className={s.dotGreen} />
+                  </div>
+                  <span className={s.headerDividerPipe} aria-hidden="true" />
+                  <span className={s.panelMetaBadge}>02 · TIMING CADENCE</span>
+                  <span className={s.panelMetaSlash} aria-hidden="true">/</span>
+                  <strong className={s.panelTitleText}>Missed follow-ups</strong>
+                </div>
+                <div className={s.panelHeaderRight}>
+                  <span className={s.statusTagWarning}>
+                    <span className={s.pulseDotAmber} aria-hidden="true" />
+                    COOLING DOWN · OVERDUE
+                  </span>
+                  <span className={s.stepPillIndicator}>02 / 03</span>
+                </div>
+              </div>
+              <div className={s.panelDividerLine} />
+
+              {/* Panel Body: Two-column editorial storytelling */}
+              <div className={s.panelBodyGrid}>
+                <div className={s.editorialCol}>
+                  <span className={s.editorialKicker}>CORE OPERATIONAL FRICTION</span>
+                  <h3>Warm conversations turn cold when no next action is scheduled.</h3>
+                  <p>
+                    Without an explicit follow-up scheduled and locked to an owner, inquiries lose
+                    momentum after the first hello. Response windows slip and clients look elsewhere.
+                  </p>
+                  <div className={s.editorialMetricBadgeWarning}>
+                    <Clock3 size={14} className={s.metricIconAmber} />
+                    <span>72h response lag · Opportunity momentum declining</span>
+                  </div>
+                </div>
+
+                <div className={s.canvasCol} aria-hidden="true">
+                  <div className={s.canvasBox}>
+                    <div className={s.timelineHeader}>
+                      <div className={s.leadRow}>
+                        <span className={s.leadAvatar}>MV</span>
+                        <div>
+                          <strong>Marcus Vance</strong>
+                          <small>£12,000 Studio Retainer Brief</small>
+                        </div>
+                      </div>
+                      <span className={s.decayBadge}>Overdue by 72h</span>
+                    </div>
+
+                    <div className={s.timelineSteps}>
+                      <div className={s.timelineStepDone}>
+                        <div className={s.stepBulletDone}>
+                          <Check size={11} />
+                        </div>
+                        <div className={s.stepText}>
+                          <span>Initial call request received</span>
+                          <small>Monday 09:30 · High buyer intent</small>
+                        </div>
+                      </div>
+                      <div className={s.timelineStepAlert}>
+                        <div className={s.stepBulletAlert}>
+                          <Clock3 size={11} />
+                        </div>
+                        <div className={s.stepText}>
+                          <span className={s.alertStepLabel}>Discovery follow-up review</span>
+                          <small className={s.alertStepTime}>Due yesterday at 14:00 · No reply sent</small>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={s.coolingBarWrapper}>
+                      <div className={s.coolingLabels}>
+                        <span>Opportunity momentum</span>
+                        <span>Cooling fast (28%)</span>
+                      </div>
+                      <div className={s.coolingBarTrack}>
+                        <div className={s.coolingBarFill} />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            {/* Card 3: Unclear ownership */}
+            <article
+              ref={card2Ref}
+              id="friction-card-2"
+              role="tabpanel"
+              aria-labelledby="friction-tab-2"
+              className={getCardClass(2)}
+              onClick={() => setActiveIndex(2)}
+            >
+              {/* Dedicated Panel Header */}
+              <div className={s.panelHeader}>
+                <div className={s.panelHeaderLeft}>
+                  <div className={s.windowDots} aria-hidden="true">
+                    <span className={s.dotRed} />
+                    <span className={s.dotAmber} />
+                    <span className={s.dotGreen} />
+                  </div>
+                  <span className={s.headerDividerPipe} aria-hidden="true" />
+                  <span className={s.panelMetaBadge}>03 · TEAM ACCOUNTABILITY</span>
+                  <span className={s.panelMetaSlash} aria-hidden="true">/</span>
+                  <strong className={s.panelTitleText}>Unclear ownership</strong>
+                </div>
+                <div className={s.panelHeaderRight}>
+                  <span className={s.statusTagError}>
+                    <span className={s.pulseDotRed} aria-hidden="true" />
+                    UNASSIGNED OPPORTUNITY
+                  </span>
+                  <span className={s.stepPillIndicator}>03 / 03</span>
+                </div>
+              </div>
+              <div className={s.panelDividerLine} />
+
+              {/* Panel Body: Two-column editorial storytelling */}
+              <div className={s.panelBodyGrid}>
+                <div className={s.editorialCol}>
+                  <span className={s.editorialKicker}>CORE OPERATIONAL FRICTION</span>
+                  <h3>When everyone owns the lead, nobody takes the next step.</h3>
+                  <p>
+                    When an opportunity arrives without a named owner, team members assume someone
+                    else is on it. Enquiries stall in Slack threads and inbox blind spots.
+                  </p>
+                  <div className={s.editorialMetricBadgeError}>
+                    <Users size={14} className={s.metricIconRed} />
+                    <span>3 team views · 0 assigned owners · Silent handoff failure</span>
+                  </div>
+                </div>
+
+                <div className={s.canvasCol} aria-hidden="true">
+                  <div className={s.canvasBox}>
+                    <div className={s.ownershipRow}>
+                      <div className={s.ownershipLeadMeta}>
+                        <strong>Elena Rostova</strong>
+                        <span>Enterprise Consulting Opportunity</span>
+                      </div>
+                      <div className={s.unassignedPill}>
+                        <span className={s.unassignedAvatar}>?</span>
+                        <span>Unassigned</span>
+                      </div>
+                    </div>
+
+                    <div className={s.slackNoteBubble}>
+                      <span className={s.slackUserTag}>@team</span>
+                      <p>“Who is picking up Elena’s enquiry from yesterday?”</p>
+                    </div>
+
+                    <div className={s.ownershipAudit}>
+                      <div className={s.auditAvatars}>
+                        <span className={s.miniAvatar}>JL</span>
+                        <span className={s.miniAvatar}>SC</span>
+                        <span className={s.miniAvatar}>RM</span>
+                      </div>
+                      <span className={s.auditText}>3 team members viewed · 0 owners assigned</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
         </div>
       </div>
     </section>

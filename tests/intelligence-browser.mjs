@@ -105,9 +105,38 @@ try {
     fullPage: true,
   });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
+  // Phase 9: Verify AI Intelligence Settings page
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(base + '/dashboard/settings/ai');
+  await page.getByRole('heading', { name: 'AI Intelligence Settings' }).waitFor();
+  await page.getByText('Live AI Lead Qualification').waitFor();
+  await page.getByText('AI Processing Disabled').waitFor();
+
+  // Accept policy and enable AI
+  await page.getByLabel(/accept the Growora AI Data Processing Policy/i).check();
+  await page.getByLabel(/Enable Live AI Lead Intelligence/i).check();
+  await page.getByRole('button', { name: 'Save AI Settings' }).click();
+  await page.getByText('AI processing enabled successfully for this workspace.').waitFor();
+  await page.getByText('Workspace AI Active').waitFor();
+
+  await mkdir('test-results/phase9', { recursive: true });
+  await page.screenshot({
+    path: 'test-results/phase9/ai-settings-desktop.png',
+    fullPage: true,
+  });
+
+  // Mobile viewport check
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({
+    path: 'test-results/phase9/ai-settings-mobile.png',
+    fullPage: true,
+  });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
   assert.deepEqual(errors, []);
   console.log(
-    'PASS intelligence browser: configuration state, explicitly labeled synthetic insights, review persistence, priority filter, mobile layout. No live provider used.',
+    'PASS intelligence browser: configuration state, explicitly labeled synthetic insights, review persistence, priority filter, AI settings opt-in and mobile layout. No live provider used.',
   );
 } finally {
   await db.end();

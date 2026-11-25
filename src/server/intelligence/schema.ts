@@ -3,17 +3,20 @@ import {
   uuid,
   text,
   integer,
+  boolean,
   timestamp,
   jsonb,
   index,
   unique,
   foreignKey,
+  primaryKey,
   check,
   date,
 } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { lead } from '../leads/schema';
 import { user } from '../auth/schema';
+import { workspace } from '../workspace/schema';
 import type { Extraction, Score, State, Priority } from './contract';
 const time = (name: string) => timestamp(name, { withTimezone: true });
 export const intelligence = pgTable(
@@ -88,3 +91,33 @@ export const usage = pgTable('lead_ai_usage', {
   inputTokens: integer('input_tokens').notNull().default(0),
   outputTokens: integer('output_tokens').notNull().default(0),
 });
+
+export const workspaceAIPolicy = pgTable('workspace_ai_policy', {
+  workspaceId: uuid('workspace_id')
+    .primaryKey()
+    .references(() => workspace.id, { onDelete: 'cascade' }),
+  enabled: boolean('enabled').notNull().default(false),
+  policyAccepted: boolean('policy_accepted').notNull().default(false),
+  policyReference: text('policy_reference').notNull().default('GROWORA_AI_DATA_PROCESSING_POLICY_V1'),
+  acceptedBy: text('accepted_by').references(() => user.id, { onDelete: 'set null' }),
+  acceptedAt: time('accepted_at'),
+  version: integer('version').notNull().default(1),
+  createdAt: time('created_at').notNull().defaultNow(),
+  updatedAt: time('updated_at').notNull().defaultNow(),
+});
+
+export const workspaceAIUsage = pgTable(
+  'workspace_ai_usage',
+  {
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspace.id, { onDelete: 'cascade' }),
+    day: date('day').notNull(),
+    requests: integer('requests').notNull().default(0),
+    inputTokens: integer('input_tokens').notNull().default(0),
+    outputTokens: integer('output_tokens').notNull().default(0),
+  },
+  (t) => [
+    primaryKey({ columns: [t.workspaceId, t.day] }),
+  ],
+);

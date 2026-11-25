@@ -116,6 +116,13 @@ export function Footer() {
             <p>For service businesses, agencies and teams built on customer conversations.</p>
           </div>
         </div>
+        {/* Big Growora Brand Wordmark (centered above copyright row) */}
+        <div className={homeStyles.footerBrandBlock} aria-hidden="true">
+          <div className={homeStyles.footerBrandWordmark}>
+            <span>growora</span>
+            <span className={homeStyles.footerBrandDot}>.</span>
+          </div>
+        </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Growora. Built with intent.</span>
           <span>

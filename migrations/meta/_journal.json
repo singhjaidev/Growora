@@ -43,6 +43,13 @@
       "when": 1793948802690,
       "tag": "0005_marketing_destination",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794250000000,
+      "tag": "0006_workspace_ai_policy",
+      "breakpoints": true
     }
   ]
 }

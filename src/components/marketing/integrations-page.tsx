@@ -517,27 +517,27 @@ export function IntegrationsPage() {
               <pre className={s.terminalPre}>
                 <code>
                   {'{'}{'\n'}
-                  {'  '}<span className={s.jsonKey}>"event"</span>: <span className={s.jsonStr}>"enquiry.qualified"</span>,{'\n'}
-                  {'  '}<span className={s.jsonKey}>"timestamp"</span>: <span className={s.jsonStr}>"2026-11-06T14:30:00Z"</span>,{'\n'}
-                  {'  '}<span className={s.jsonKey}>"idempotency_key"</span>: <span className={s.jsonStr}>"evt_8f29c1b4e"</span>,{'\n'}
-                  {'  '}<span className={s.jsonKey}>"data"</span>: {'{'}{'\n'}
-                  {'    '}<span className={s.jsonKey}>"lead_id"</span>: <span className={s.jsonStr}>"lead_920384"</span>,{'\n'}
-                  {'    '}<span className={s.jsonKey}>"score"</span>: <span className={s.jsonNum}>94</span>,{'\n'}
-                  {'    '}<span className={s.jsonKey}>"status"</span>: <span className={s.jsonStr}>"QUALIFIED"</span>,{'\n'}
-                  {'    '}<span className={s.jsonKey}>"contact"</span>: {'{'}{'\n'}
-                  {'      '}<span className={s.jsonKey}>"name"</span>: <span className={s.jsonStr}>"Marcus Vance"</span>,{'\n'}
-                  {'      '}<span className={s.jsonKey}>"email"</span>: <span className={s.jsonStr}>"marcus@apexcreative.io"</span>,{'\n'}
-                  {'      '}<span className={s.jsonKey}>"company"</span>: <span className={s.jsonStr}>"Apex Creative"</span>{'\n'}
+                  {'  '}<span className={s.jsonKey}>&quot;event&quot;</span>: <span className={s.jsonStr}>&quot;enquiry.qualified&quot;</span>,{'\n'}
+                  {'  '}<span className={s.jsonKey}>&quot;timestamp&quot;</span>: <span className={s.jsonStr}>&quot;2026-11-06T14:30:00Z&quot;</span>,{'\n'}
+                  {'  '}<span className={s.jsonKey}>&quot;idempotency_key&quot;</span>: <span className={s.jsonStr}>&quot;evt_8f29c1b4e&quot;</span>,{'\n'}
+                  {'  '}<span className={s.jsonKey}>&quot;data&quot;</span>: {'{'}{'\n'}
+                  {'    '}<span className={s.jsonKey}>&quot;lead_id&quot;</span>: <span className={s.jsonStr}>&quot;lead_920384&quot;</span>,{'\n'}
+                  {'    '}<span className={s.jsonKey}>&quot;score&quot;</span>: <span className={s.jsonNum}>94</span>,{'\n'}
+                  {'    '}<span className={s.jsonKey}>&quot;status&quot;</span>: <span className={s.jsonStr}>&quot;QUALIFIED&quot;</span>,{'\n'}
+                  {'    '}<span className={s.jsonKey}>&quot;contact&quot;</span>: {'{'}{'\n'}
+                  {'      '}<span className={s.jsonKey}>&quot;name&quot;</span>: <span className={s.jsonStr}>&quot;Marcus Vance&quot;</span>,{'\n'}
+                  {'      '}<span className={s.jsonKey}>&quot;email&quot;</span>: <span className={s.jsonStr}>&quot;marcus@apexcreative.io&quot;</span>,{'\n'}
+                  {'      '}<span className={s.jsonKey}>&quot;company&quot;</span>: <span className={s.jsonStr}>&quot;Apex Creative&quot;</span>{'\n'}
                   {'    '}{'}'},{'\n'}
-                  {'    '}<span className={s.jsonKey}>"scope"</span>: {'{'}{'\n'}
-                  {'      '}<span className={s.jsonKey}>"service"</span>: <span className={s.jsonStr}>"Brand Identity & System"</span>,{'\n'}
-                  {'      '}<span className={s.jsonKey}>"budget"</span>: <span className={s.jsonStr}>"$50,000 - $75,000"</span>,{'\n'}
-                  {'      '}<span className={s.jsonKey}>"timeline"</span>: <span className={s.jsonStr}>"Q1 Launch"</span>{'\n'}
+                  {'    '}<span className={s.jsonKey}>&quot;scope&quot;</span>: {'{'}{'\n'}
+                  {'      '}<span className={s.jsonKey}>&quot;service&quot;</span>: <span className={s.jsonStr}>&quot;Brand Identity & System&quot;</span>,{'\n'}
+                  {'      '}<span className={s.jsonKey}>&quot;budget&quot;</span>: <span className={s.jsonStr}>&quot;$50,000 - $75,000&quot;</span>,{'\n'}
+                  {'      '}<span className={s.jsonKey}>&quot;timeline&quot;</span>: <span className={s.jsonStr}>&quot;Q1 Launch&quot;</span>{'\n'}
                   {'    '}{'}'},{'\n'}
-                  {'    '}<span className={s.jsonKey}>"routing"</span>: {'{'}{'\n'}
-                  {'      '}<span className={s.jsonKey}>"assigned_to"</span>: <span className={s.jsonStr}>"sarah.k@growora.com"</span>,{'\n'}
-                  {'      '}<span className={s.jsonKey}>"calendar_booked"</span>: <span className={s.jsonBool}>true</span>,{'\n'}
-                  {'      '}<span className={s.jsonKey}>"slot"</span>: <span className={s.jsonStr}>"2026-11-10T15:00:00Z"</span>{'\n'}
+                  {'    '}<span className={s.jsonKey}>&quot;routing&quot;</span>: {'{'}{'\n'}
+                  {'      '}<span className={s.jsonKey}>&quot;assigned_to&quot;</span>: <span className={s.jsonStr}>&quot;sarah.k@growora.com&quot;</span>,{'\n'}
+                  {'      '}<span className={s.jsonKey}>&quot;calendar_booked&quot;</span>: <span className={s.jsonBool}>true</span>,{'\n'}
+                  {'      '}<span className={s.jsonKey}>&quot;slot&quot;</span>: <span className={s.jsonStr}>&quot;2026-11-10T15:00:00Z&quot;</span>{'\n'}
                   {'    '}{'}'}{'\n'}
                   {'  '}{'}'}{'\n'}
                   {'}'}

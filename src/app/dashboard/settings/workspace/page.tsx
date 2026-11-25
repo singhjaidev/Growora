@@ -13,7 +13,14 @@ export default async function Page() {
       <p className={s.kicker}>{w.name}</p>
       <h1>Workspace settings</h1>
       {w.role === 'OWNER' ? (
-        <BusinessForm key={w.id} business={w} />
+        <>
+          <BusinessForm key={w.id} business={w} />
+          <section className={s.panel} style={{ marginTop: '24px' }}>
+            <h2>AI Intelligence Settings</h2>
+            <p>Manage Gemini provider activation, data processing policy and daily workspace quotas.</p>
+            <Link href="/dashboard/settings/ai">Configure workspace AI</Link>
+          </section>
+        </>
       ) : (
         <section className={s.panel}>
           <h2>Business profile</h2>

@@ -62,6 +62,15 @@ test(
         other,
         'Other workspace',
       ]);
+      const userId = randomUUID();
+      await pool.query(
+        "INSERT INTO auth_user(id, email, name, email_verified, created_at, updated_at) VALUES($1, 'owner@example.test', 'Owner', true, now(), now())",
+        [userId],
+      );
+      await pool.query(
+        'INSERT INTO workspace_ai_policy(workspace_id, enabled, policy_accepted, policy_reference, accepted_by) VALUES($1, true, true, $2, $3)',
+        [w, 'https://growora.com/legal/ai-policy', userId],
+      );
       await pool.query(
         "INSERT INTO lead_form(id,workspace_id,public_id,name,privacy_notice) VALUES($1,$2,$3,'Synthetic form','Synthetic notice')",
         [form, w, randomBytes(24).toString('hex')],
@@ -89,6 +98,7 @@ test(
       async function reset() {
         await pool.query('DELETE FROM lead');
         await pool.query('DELETE FROM lead_ai_usage');
+        await pool.query('DELETE FROM workspace_ai_usage');
       }
       async function enqueue() {
         const id = randomUUID();
@@ -304,6 +314,32 @@ test(
           await pool.query("UPDATE lead_ai_job SET lease_until=now()-interval '1 second'");
           await tick();
           assert.equal((await row(id)).status, 'COMPLETED');
+        },
+      );
+      await t.test(
+        'workspace-level activation policy gates processing and tracks per-workspace usage',
+        async () => {
+          await reset();
+          const id = await enqueue();
+          // Disable workspace AI policy
+          await pool.query('UPDATE workspace_ai_policy SET enabled=false WHERE workspace_id=$1', [w]);
+          await tick();
+          assert.equal((await row(id)).status, 'UNAVAILABLE');
+          assert.equal((await row(id)).error_code, 'CONFIGURATION_REQUIRED');
+
+          // Re-enable and reset available_at
+          await pool.query('UPDATE workspace_ai_policy SET enabled=true WHERE workspace_id=$1', [w]);
+          await pool.query('UPDATE lead_ai_job SET available_at=now() WHERE lead_id=$1', [id]);
+          await tick();
+          assert.equal((await row(id)).status, 'COMPLETED');
+
+          // Check workspace_ai_usage
+          const wsUsage = (
+            await pool.query('SELECT requests, input_tokens, output_tokens FROM workspace_ai_usage WHERE workspace_id=$1', [w])
+          ).rows[0];
+          assert.equal(wsUsage.requests, 1);
+          assert.equal(wsUsage.input_tokens, 100);
+          assert.equal(wsUsage.output_tokens, 50);
         },
       );
     } finally {

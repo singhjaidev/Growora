@@ -7,7 +7,7 @@ import { Logo } from '@/components/ui';
 import s from './dashboard.module.css';
 import { Selector } from '@/components/workspace/forms';
 import type { listWorkspaces } from '@/server/workspace/access';
-import { Building2, Users, Settings } from 'lucide-react';
+import { Building2, Users, Settings, Sparkles } from 'lucide-react';
 
 const links = [
   { url: '/dashboard', label: 'Overview', icon: LayoutGrid },
@@ -16,6 +16,7 @@ const links = [
   { url: '/dashboard/settings/routing', label: 'Routing settings', icon: Settings },
   { url: '/dashboard/leads', label: 'Leads', icon: LayoutGrid },
   { url: '/dashboard/lead-forms', label: 'Enquiry forms', icon: Settings },
+  { url: '/dashboard/settings/ai', label: 'AI Intelligence', icon: Sparkles },
   { url: '/dashboard/settings/workspace', label: 'Workspace settings', icon: Settings },
   { url: '/dashboard/settings/marketing', label: 'Website enquiries', icon: Settings },
   { url: '/dashboard/settings/profile', label: 'Account settings', icon: UserRound },

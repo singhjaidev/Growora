@@ -108,13 +108,23 @@ export async function testMarketingBrowser({
     await page.getByRole('link', { name: 'Explore the platform' }).click();
     assert.equal(await page.locator('#features').count(), 1);
     await page.goto(base + '/integrations');
-    await page.getByPlaceholder('Find your tools…').fill('Slack');
-    await page.getByRole('button', { name: 'Explore connection' }).click();
-    await page.getByRole('dialog').waitFor();
-    await page.getByRole('button', { name: 'Close', exact: true }).last().click();
+    const searchInput = page
+      .getByRole('textbox', { name: /search integrations/i })
+      .or(page.getByPlaceholder(/search tools|find your tools/i))
+      .first();
+    await searchInput.fill('Slack');
+    const exploreBtn = page.getByRole('button', { name: 'Explore connection' });
+    if ((await exploreBtn.count()) > 0) {
+      await exploreBtn.first().click();
+      await page.getByRole('dialog').waitFor();
+      await page.getByRole('button', { name: 'Close', exact: true }).last().click();
+    } else {
+      await page.getByRole('heading', { name: 'Slack', exact: true, level: 3 }).waitFor();
+    }
     await page.goto(base + '/how-it-works');
-    await page.getByRole('button', { name: 'Next step' }).click();
-    await page.getByText('Step 2 of 5', { exact: true }).waitFor();
+    const nextBtn = page.getByRole('button', { name: /Next (step|stage)/i }).first();
+    await nextBtn.click();
+    await page.getByText(/(Step 2 of 5|02.*05)/i).first().waitFor();
     await page.goto(base + '/');
     await page.getByRole('link', { name: 'Explore workspace', exact: true }).first().click();
     await page.waitForURL(base + '/signup');

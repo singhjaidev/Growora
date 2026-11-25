@@ -174,4 +174,65 @@ export async function testIntelligenceAPI({ t, base, origin, client, get, ca, cb
     );
     assert.equal(count.rows[0].n, 0);
   });
+  await t.test(
+    'workspace AI settings endpoint supports opt-in, policy acceptance, authorization and version locking',
+    async () => {
+      // Re-add ub as a regular member of w
+      await client.query(
+        "INSERT INTO workspace_membership(workspace_id,user_id,role) VALUES($1,$2,'MEMBER')",
+        [w, ub.id],
+      );
+
+      // GET settings for owner
+      const ownerSettings = await json(get('/api/intelligence/settings?workspaceId=' + w, ca));
+      assert.equal(ownerSettings.canConfigure, true);
+      assert.equal(typeof ownerSettings.provider, 'string');
+      assert.equal(typeof ownerSettings.usage.requests, 'number');
+
+      // GET settings for regular member
+      const memberSettings = await json(get('/api/intelligence/settings?workspaceId=' + w, cb));
+      assert.equal(memberSettings.canConfigure, false);
+
+      const writeSettings = (fields = {}, cookie = ca, wid = w) =>
+        fetch(base + '/api/intelligence/settings', {
+          method: 'POST',
+          headers: { cookie, origin, 'content-type': 'application/json' },
+          body: JSON.stringify({ workspaceId: wid, ...fields }),
+        });
+
+      // Non-owner cannot update settings
+      await status(
+        writeSettings({ enabled: true, policyAccepted: true, version: 1 }, cb),
+        403,
+      );
+
+      // Enabling without policy acceptance is rejected
+      await status(
+        writeSettings({ enabled: true, policyAccepted: false, version: 1 }, ca),
+        400,
+      );
+
+      // Owner enables and accepts policy
+      await status(
+        writeSettings({ enabled: true, policyAccepted: true, version: 1 }, ca),
+        200,
+      );
+
+      // Stale version update is rejected with 409 conflict
+      await status(
+        writeSettings({ enabled: true, policyAccepted: true, version: 1 }, ca),
+        409,
+      );
+
+      // Successfully disable with current version 2
+      await status(
+        writeSettings({ enabled: false, policyAccepted: true, version: 2 }, ca),
+        200,
+      );
+
+      const after = await json(get('/api/intelligence/settings?workspaceId=' + w, ca));
+      assert.equal(after.policy.enabled, false);
+      assert.equal(after.policy.version, 3);
+    },
+  );
 }

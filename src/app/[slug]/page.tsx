@@ -97,6 +97,7 @@ export default async function MarketingPage({ params }: { params: Promise<{ slug
     return (
       <MarketingShell>
         <SolutionsPage />
+        <LeadCapture />
       </MarketingShell>
     );
   }

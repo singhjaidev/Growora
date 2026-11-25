@@ -1,6 +1,6 @@
-# Growora final testing guide — Phases 1–7
+# Growora final testing guide — Phases 1–9
 
-Prepared for the later user-led review. No manual acceptance testing by the user is claimed or requested during the audit. Phase 7 local verification is complete; see [the audit report](PHASE_7_AUDIT_REPORT.md). This guide describes the implemented application, including limitations; passing local automation is not a production-readiness certification.
+Prepared for the later user-led review. No manual acceptance testing by the user is claimed or requested during the audit. Phase 9 verification is complete; see [the Phase 9 report](PHASE_9_AI_INTEGRATION_REPORT.md). This guide describes the implemented application, including limitations; passing local automation is not a production-readiness certification.
 
 ## 1. What is implemented
 
@@ -10,8 +10,10 @@ Prepared for the later user-led review. No manual acceptance testing by the user
 | 2 — Dashboard | Protected dashboard, account summary, editable display name, password change with current-password check, session rotation and revocation, responsive navigation. |
 | 3 — Workspaces | Business creation and editing, workspace selection, OWNER/ADMIN/MEMBER roles, invitations with mailbox confirmation, cancellation/expiry, membership changes/removal/leave, audit events and server-enforced tenant isolation. |
 | 4 — Enquiries | Configurable published enquiry forms, anonymous validated submission and retry protection, persistent leads, scoped counters/search/filter/pagination, manual assignment, status changes, activity history, retention review and explicit deletion. |
-| 5 — Intelligence | Durable AI jobs, validated extraction boundary, explainable deterministic priority scoring, worker retries/limits/recovery, AI Insights, priority filtering, human acceptance/flagging, preserved analysis generations. Live provider execution remains disabled. |
+| 5 — Intelligence | Durable AI jobs, validated extraction boundary, explainable deterministic priority scoring, worker retries/limits/recovery, AI Insights, priority filtering, human acceptance/flagging, preserved analysis generations. |
 | 6 — Routing | Workspace policies, member eligibility/availability/specialties/capacity, five strategies, durable transactional routing, read-only preview, explicit reroute, automatic/manual source labels, review queue, history and aggregate metrics. Works without AI. |
+| 8 — Marketing Integration | Owner-controlled marketing destination (`/dashboard/settings/marketing`), real Solutions enquiry ingestion into PostgreSQL, Next.js 16.4.6 security upgrade, serialized disconnect race protection, retry safety, and visual regression tracking. |
+| 9 — Live AI & Evaluation | Google Gemini Developer API integration (`@google/genai`, `gemini-2.5-flash`), server-side decoupled provider, owner-controlled workspace opt-in (`/dashboard/settings/ai`), data minimization, prompt-injection defense, 32-case synthetic evaluation suite, per-workspace daily request and token accounting. |
 
 The six marketing pages are separate from actual business data. Their demonstrations use browser-local sample data. Historical links to retired /app and /demo destinations were intentionally left broken at the user's earlier instruction. They are not current dashboard routes.
 
@@ -44,6 +46,8 @@ Use the configured origin; local default is http://localhost:3000. Bracketed val
 | /dashboard/leads | Workspace lead list, search, status/assignment/priority/routing/retention filters |
 | /dashboard/leads/[leadId] | Original enquiry, controls, routing/AI insights and activity |
 | /dashboard/settings/routing | OWNER/ADMIN policies, team profiles, simulation, metrics and history |
+| /dashboard/settings/ai | OWNER workspace AI provider activation, data policy and daily quotas |
+| /dashboard/settings/marketing | Site-owner marketing website destination configuration |
 | /robots.txt, /sitemap.xml | Marketing discovery metadata |
 | /opengraph-image, /icon.svg | Site preview/icon assets |
 
@@ -60,8 +64,10 @@ Private APIs require the existing session. Mutation requests require the exact c
 | /api/workspaces/[action] | GET list, details, team; POST create, switch, settings, invite, cancel, role, remove, leave, challenge, accept |
 | /api/enquiry/[publicFormId] | GET published configuration; POST enquiry with UUID Idempotency-Key header |
 | /api/leads/[action] | GET list, detail, stats, forms; POST form-create, form-update, status, assign, delete |
-| /api/intelligence/[action] | GET detail; POST analyze, review |
+| /api/intelligence/[action] | GET detail, settings; POST analyze, review, settings, policy |
 | /api/routing/[action] | GET settings, preview, history; POST policy, profile, reroute |
+| /api/marketing/settings | GET destination status/options; POST connect/disconnect destination |
+| /api/marketing/enquiry | GET active destination status; POST enquiry with UUID Idempotency-Key header |
 
 Workspace details/team GET use id. Lead/intelligence/routing APIs use workspaceId; detail/preview use id for the lead. Lead list supports q, status, assigned, sort, review, priority, routing, page; detail uses activityPage. Routing settings GET supports page for members; history supports optional id and page. Dashboard routing settings use members/history pagination query parameters; lead detail routing pagination uses routingPage.
 
@@ -106,12 +112,12 @@ Production must set NODE_ENV=production, real DATABASE_URL and BETTER_AUTH_URL, 
 - Mail: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, MAIL_FROM.
 - Optional trusted ingress: AUTH_CLIENT_IP_HEADER. Only use when ingress replaces the header and blocks direct origin access.
 - Local-only mail mode: GROWORA_LOCAL_INBOX (set by local launcher).
-- AI gate: AI_ENABLED, OPENAI_API_KEY, AI_MODEL, AI_PROCESSING_POLICY, AI_APPROVED_WORKSPACE_IDS.
+- AI gate: AI_PROVIDER (default gemini), GEMINI_API_KEY, GEMINI_MODEL (default gemini-2.5-flash), AI_ENABLED, OPENAI_API_KEY, AI_MODEL, AI_PROCESSING_POLICY, AI_APPROVED_WORKSPACE_IDS.
 - AI limits: AI_TIMEOUT_MS, AI_MAX_OUTPUT_TOKENS, AI_MAX_ATTEMPTS, AI_CONCURRENCY, AI_DAILY_REQUEST_LIMIT.
 - Optional AI cost rates: AI_INPUT_USD_PER_MILLION, AI_OUTPUT_USD_PER_MILLION.
 - Browser tooling: PLAYWRIGHT_MODULE; most existing suites also support CHROME_PATH.
 
-No API keys are needed for Phase 6. Routing settings are stored per workspace in PostgreSQL, not environment variables. Keep AI_ENABLED=false until a later explicit configuration and policy review.
+No API keys are required for automated test suites or synthetic evaluations; mock clients are used automatically. Set `GEMINI_API_KEY` only when you wish to execute live Gemini requests against the real provider.
 
 ### Automated validation
 
@@ -124,7 +130,7 @@ npm run test:routing
 npm run build
 npm run test:auth
 npm run ai:evaluate
-node scripts/phase6-audit.mjs
+node --experimental-strip-types scripts/gemini-live-test.mjs
 ```
 
 The HTTP suite requires the current production build and runs isolated PostgreSQL, SMTP and Next.js on temporary ports. AI/routing worker suites also use disposable PostgreSQL and actual migrations; they never reset the development database. AI tests use synthetic providers/results, not live AI.
@@ -379,16 +385,30 @@ Exact starting URLs:
 - http://localhost:3000/dashboard/lead-forms — publish a test form and copy its real enquiry URL
 - http://localhost:3000/dashboard/leads — check submitted lead, filters and persisted assignment
 - http://localhost:3000/dashboard/settings/routing — configure eligibility/capacity, preview and reroute
+- http://localhost:3000/dashboard/settings/marketing — connect or disconnect marketing website destination
+- http://localhost:3000/solutions — test marketing website enquiry submission
 
 Use generated lead/form IDs and email links rather than guessing them. The 20 walkthroughs above provide expected UI/database results, persistence checks and negative cases for all six implemented feature phases. Test with two disposable accounts/workspaces; do not edit another person's records.
 
-After a production build, repeat backend verification:
+After a production build, repeat backend and marketing verification:
 ~~~powershell
 npm test
 npm run test:ai
 npm run test:routing
+$env:PHASE8_BROWSER='1'
+$env:PLAYWRIGHT_MODULE='file:///C:/Users/singh/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/index.mjs'
 npm run test:auth
 npm run ai:evaluate
+~~~
+
+Run application browser suites against active development server:
+~~~powershell
+$env:PLAYWRIGHT_MODULE='file:///C:/Users/singh/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/index.mjs'
+node tests/dashboard-browser.mjs
+node tests/workspaces-browser.mjs
+node tests/leads-browser.mjs
+node tests/intelligence-browser.mjs
+node tests/routing-browser.mjs
 ~~~
 
 If the HTTP suite stalls after its assertions, keep its output and run:
@@ -400,13 +420,11 @@ The helper writes resource types/stacks under test-results/phase7 after 45 secon
 Repeat marketing checks with Chrome and Playwright installed:
 ~~~powershell
 $env:PLAYWRIGHT_MODULE='file:///C:/Users/singh/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core/index.mjs'
-node tests/marketing-audit.mjs
-node scripts/phase7-audit.mjs
+node tests/phase8-marketing-audit.mjs
+node scripts/phase8-visual-compare.mjs
 ~~~
-The module URL is this machine's runtime location; on another machine set it to that machine's installed Playwright module. Screenshots/reports are in test-results/phase7/marketing. Current repeated Home screenshots vary by three pixels; other pages are identical across repeated captures. Historical screenshots with different capture settings are not equivalent baselines.
-
-Separate Product/Pricing changes arrived during continuation and were preserved, not authored as Phase 7 work. Their final smoke checks pass, but approved visual acceptance remains pending. Retired /app and /demo links still intentionally return 404. The complete working tree is therefore not claimed identical to the original locked frontend.
+The module URL is this machine's runtime location; on another machine set it to that machine's installed Playwright module. Screenshots/reports are in `test-results/phase8`.
 
 Remaining acceptance: personally complete the walkthroughs; check keyboard/screen-reader/mobile behavior and visual approval. Later configured-environment checks must cover real SMTP delivery, approved live AI evaluation, HTTPS cookie behavior, supervision, backups/restoration and realistic load. No production readiness is claimed.
 
-Roadmap: **7/12 phases completed; 5/12 remaining. Next: Phase 8 — Marketing Website & Backend Integration.** Phase 8 has not been started by this audit.
+Roadmap: **8/12 phases completed; 4/12 remaining. Next: Phase 9 — Live AI Configuration & Evaluation.** Phase 9 has not been started.

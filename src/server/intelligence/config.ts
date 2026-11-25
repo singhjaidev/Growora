@@ -1,4 +1,5 @@
 export type AIConfig = {
+  provider?: 'gemini' | 'openai';
   key: string;
   model: string;
   policy: string;
@@ -26,10 +27,15 @@ export function configuration(
     if (!Number.isFinite(v) || v < 0) throw Error('Invalid AI price');
     return v;
   };
+  const provider = ((env.AI_PROVIDER || (env.GEMINI_API_KEY ? 'gemini' : 'openai')) === 'openai'
+    ? 'openai'
+    : 'gemini') as 'gemini' | 'openai';
+  const key = env.GEMINI_API_KEY || env.OPENAI_API_KEY;
+  const model = env.GEMINI_MODEL || env.AI_MODEL || (env.GEMINI_API_KEY ? 'gemini-2.5-flash' : '');
   if (
     env.AI_ENABLED !== 'true' ||
-    !env.OPENAI_API_KEY ||
-    !env.AI_MODEL ||
+    !key ||
+    !model ||
     !env.AI_PROCESSING_POLICY?.trim()
   )
     return null;
@@ -43,8 +49,9 @@ export function configuration(
   )
     return null;
   return {
-    key: env.OPENAI_API_KEY,
-    model: env.AI_MODEL,
+    provider,
+    key,
+    model,
     policy: env.AI_PROCESSING_POLICY.slice(0, 200),
     workspaces,
     timeoutMs: int('AI_TIMEOUT_MS', 20000, 1000, 60000),
@@ -52,8 +59,8 @@ export function configuration(
     dailyRequests: int('AI_DAILY_REQUEST_LIMIT', 100, 1, 10000),
     concurrency: int('AI_CONCURRENCY', 2, 1, 8),
     maxAttempts: int('AI_MAX_ATTEMPTS', 3, 1, 5),
-    inputRate: price('AI_INPUT_USD_PER_MILLION'),
-    outputRate: price('AI_OUTPUT_USD_PER_MILLION'),
+    inputRate: price('AI_INPUT_USD_PER_MILLION') ?? (provider === 'gemini' ? 0.075 : null),
+    outputRate: price('AI_OUTPUT_USD_PER_MILLION') ?? (provider === 'gemini' ? 0.30 : null),
   };
 }
 export function available(workspaceId: string) {

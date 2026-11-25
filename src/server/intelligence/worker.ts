@@ -9,7 +9,7 @@ import {
   validateExtraction,
 } from './contract.ts';
 import type { AIConfig } from './config.ts';
-import { openAIProvider, minimize, type Provider } from './provider.ts';
+import { createProvider, minimize, type Provider } from './provider.ts';
 async function transaction<T>(pool: Pool, fn: (c: PoolClient) => Promise<T>): Promise<T> {
   const c = await pool.connect();
   try {
@@ -37,7 +37,7 @@ type Claim = {
 export async function runOnce(
   pool: Pool,
   config: AIConfig | null,
-  provider: Provider = openAIProvider(),
+  provider: Provider = createProvider(),
   hashSecret = process.env.BETTER_AUTH_SECRET ?? '',
 ): Promise<boolean> {
   const claim = await transaction(pool, async (c) => {
@@ -59,7 +59,15 @@ export async function runOnce(
           [i.lead_id, i.workspace_id, i.generation],
         )
       ).rows[0];
-    if (!config || !config.workspaces.includes(i.workspace_id) || !hashSecret) {
+
+    const policyRes = await c.query(
+      'SELECT enabled, policy_accepted FROM workspace_ai_policy WHERE workspace_id=$1',
+      [i.workspace_id],
+    );
+    const policyRow = policyRes.rows[0];
+    const workspaceOptedIn = Boolean(policyRow?.enabled && policyRow?.policy_accepted);
+
+    if (!config || !config.workspaces.includes(i.workspace_id) || !hashSecret || !workspaceOptedIn) {
       await c.query(
         "UPDATE lead_ai_job SET status='UNAVAILABLE',error_code='CONFIGURATION_REQUIRED',lease_token=null,lease_until=null,available_at=now()+interval '60 seconds' WHERE id=$1",
         [job.id],
@@ -88,7 +96,15 @@ export async function runOnce(
       "UPDATE lead_ai_usage SET requests=requests+1 WHERE day=(now() AT TIME ZONE 'UTC')::date AND requests<$1 RETURNING day",
       [config.dailyRequests],
     );
-    if (!budget.rowCount) {
+    await c.query(
+      "INSERT INTO workspace_ai_usage(workspace_id, day) VALUES($1, (now() AT TIME ZONE 'UTC')::date) ON CONFLICT DO NOTHING",
+      [i.workspace_id],
+    );
+    const wsBudget = await c.query(
+      "UPDATE workspace_ai_usage SET requests=requests+1 WHERE workspace_id=$1 AND day=(now() AT TIME ZONE 'UTC')::date AND requests<$2 RETURNING day",
+      [i.workspace_id, config.dailyRequests],
+    );
+    if (!budget.rowCount || !wsBudget.rowCount) {
       await c.query(
         "UPDATE lead_ai_job SET status='PENDING',error_code='DAILY_LIMIT',lease_token=null,lease_until=null,available_at=date_trunc('day',now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'+interval '1 day' WHERE id=$1",
         [job.id],
@@ -204,6 +220,10 @@ export async function runOnce(
       await c.query(
         'UPDATE lead_ai_usage SET input_tokens=input_tokens+$1,output_tokens=output_tokens+$2 WHERE day=$3',
         [result.inputTokens ?? 0, result.outputTokens ?? 0, claim.usageDay],
+      );
+      await c.query(
+        'UPDATE workspace_ai_usage SET input_tokens=input_tokens+$1,output_tokens=output_tokens+$2 WHERE workspace_id=$3 AND day=$4',
+        [result.inputTokens ?? 0, result.outputTokens ?? 0, claim.workspace_id, claim.usageDay],
       );
       console.info(
         JSON.stringify({

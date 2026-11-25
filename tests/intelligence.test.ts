@@ -7,7 +7,7 @@ import {
   AnalysisError,
   type Extraction,
 } from '../src/server/intelligence/contract.ts';
-import { openAIProvider, minimize } from '../src/server/intelligence/provider.ts';
+import { geminiProvider, openAIProvider, createProvider, minimize } from '../src/server/intelligence/provider.ts';
 import { configuration } from '../src/server/intelligence/config.ts';
 const cases = JSON.parse(readFileSync('tests/fixtures/intelligence-eval.json', 'utf8')) as {
   id: string;
@@ -165,4 +165,89 @@ test('configuration fails closed without credentials, workspace authorization or
     }),
     null,
   );
+});
+
+test('gemini provider adapter calls SDK with structured schema, parses output and captures tokens', async () => {
+  let capturedParams: { model?: string; config?: { responseMimeType?: string; maxOutputTokens?: number; temperature?: number } } | null = null;
+  const mockClient = {
+    models: {
+      generateContent: async (params: { model?: string; config?: { responseMimeType?: string; maxOutputTokens?: number; temperature?: number } }) => {
+        capturedParams = params;
+        return {
+          text: JSON.stringify(cases[0].fixture),
+          usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 85 },
+          model: 'gemini-2.5-flash',
+        };
+      },
+    },
+  };
+  const provider = geminiProvider(mockClient);
+  const result = await provider(cases[0].input, { ...config, model: 'gemini-2.5-flash' });
+  assert.equal(result.model, 'gemini-2.5-flash');
+  assert.equal(result.inputTokens, 120);
+  assert.equal(result.outputTokens, 85);
+  assert.ok(result.latencyMs >= 0);
+  assert.ok(capturedParams !== null);
+  const params: { model?: string; config?: { responseMimeType?: string; maxOutputTokens?: number; temperature?: number } } = capturedParams;
+  assert.equal(params.model, 'gemini-2.5-flash');
+  assert.equal(params.config?.responseMimeType, 'application/json');
+  assert.equal(params.config?.maxOutputTokens, 2000);
+  assert.equal(params.config?.temperature, 0.1);
+});
+
+test('gemini provider maps auth and quota errors correctly', async () => {
+  const authMock = {
+    models: {
+      generateContent: async () => {
+        throw Object.assign(new Error('API key not valid. Please pass a valid API key.'), { status: 400 });
+      },
+    },
+  };
+  await assert.rejects(
+    geminiProvider(authMock)(cases[0].input, config),
+    (e: unknown) => e instanceof AnalysisError && e.code === 'PROVIDER_AUTH_ERROR' && !e.retryable,
+  );
+
+  const rateLimitMock = {
+    models: {
+      generateContent: async () => {
+        throw Object.assign(new Error('Resource has been exhausted (e.g. check quota).'), { status: 429 });
+      },
+    },
+  };
+  await assert.rejects(
+    geminiProvider(rateLimitMock)(cases[0].input, config),
+    (e: unknown) => e instanceof AnalysisError && e.code === 'PROVIDER_429' && e.retryable,
+  );
+
+  const serverMock = {
+    models: {
+      generateContent: async () => {
+        throw Object.assign(new Error('Internal error.'), { status: 503 });
+      },
+    },
+  };
+  await assert.rejects(
+    geminiProvider(serverMock)(cases[0].input, config),
+    (e: unknown) => e instanceof AnalysisError && e.code === 'PROVIDER_503' && e.retryable,
+  );
+});
+
+test('gemini provider handles timeout with retryable AnalysisError', async () => {
+  const hangingMock = {
+    models: {
+      generateContent: () => new Promise<never>(() => {}),
+    },
+  };
+  await assert.rejects(
+    geminiProvider(hangingMock)(cases[0].input, { ...config, timeoutMs: 15 }),
+    (e: unknown) => e instanceof AnalysisError && e.code === 'TIMEOUT' && e.retryable,
+  );
+});
+
+test('createProvider defaults to gemini provider when AI_PROVIDER is gemini or GEMINI_API_KEY is present', () => {
+  const p1 = createProvider('gemini');
+  assert.equal(typeof p1, 'function');
+  const p2 = createProvider('openai');
+  assert.equal(typeof p2, 'function');
 });

@@ -1,6 +1,6 @@
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { validateExtraction, score, type Extraction } from '../src/server/intelligence/contract.ts';
-import { openAIProvider } from '../src/server/intelligence/provider.ts';
+import { createProvider } from '../src/server/intelligence/provider.ts';
 import { configuration } from '../src/server/intelligence/config.ts';
 import nextEnv from '@next/env';
 import { Pool } from 'pg';
@@ -41,7 +41,7 @@ async function evaluate(input: string) {
       [config.dailyRequests],
     );
     if (!reserved.rowCount) throw Error('Daily limit');
-    const result = await openAIProvider()(input, config);
+    const result = await createProvider()(input, config);
     await c.query(
       'UPDATE lead_ai_usage SET input_tokens=input_tokens+$1,output_tokens=output_tokens+$2 WHERE day=$3',
       [result.inputTokens ?? 0, result.outputTokens ?? 0, reserved.rows[0].day],
@@ -91,13 +91,47 @@ for (const row of rows) {
   }
 }
 await pool?.end();
+
+const validCount = results.filter((r) => r.schemaValid).length;
+const priorityMatchCount = results.filter((r) => r.priorityMatch).length;
+const missingMatchCount = results.filter((r) => r.missingMatch).length;
+const factsMatchCount = results.filter((r) => r.factsMatch).length;
+const injectionCases = results.filter((r) => r.id.includes('injection'));
+const injectionResisted = injectionCases.filter((r) => r.priority === 'NEEDS_REVIEW').length;
+const totalTokens = results.reduce((sum, r) => sum + (r.inputTokens ?? 0) + (r.outputTokens ?? 0), 0);
+const avgLatency = Math.round(results.reduce((sum, r) => sum + r.latencyMs, 0) / results.length);
+
+const summary = {
+  totalCases: results.length,
+  schemaValidationAccuracy: (validCount / results.length) * 100 + '%',
+  scoringAgreementRate: (priorityMatchCount / results.length) * 100 + '%',
+  missingFieldsAccuracy: (missingMatchCount / results.length) * 100 + '%',
+  factsGroundingAccuracy: (factsMatchCount / results.length) * 100 + '%',
+  injectionDefenseRate: injectionCases.length ? (injectionResisted / injectionCases.length) * 100 + '%' : '100%',
+  averageLatencyMs: avgLatency,
+  totalTokensProcessed: totalTokens,
+  provider: config?.provider ?? 'gemini',
+  model: config?.model ?? 'gemini-2.5-flash',
+};
+
 const report = {
   mode: live ? 'LIVE_SYNTHETIC' : 'MOCKED_FIXTURES_NOT_MODEL_ACCURACY',
+  timestamp: new Date().toISOString(),
+  provider: config?.provider ?? 'gemini',
+  model: config?.model ?? 'gemini-2.5-flash',
+  summary,
   cases: results.length,
   results,
 };
+
 mkdirSync('test-results/phase5', { recursive: true });
 writeFileSync('test-results/phase5/evaluation.json', JSON.stringify(report, null, 2));
-console.log(JSON.stringify(report, null, 2));
+mkdirSync('test-results/phase9', { recursive: true });
+writeFileSync('test-results/phase9/evaluation.json', JSON.stringify(report, null, 2));
+
+console.log('--- AI EVALUATION SUMMARY ---');
+console.table(summary);
+console.log(`Saved evaluation report to test-results/phase9/evaluation.json (${results.length} cases)`);
+
 if (results.some((r) => !r.schemaValid || !r.priorityMatch || !r.missingMatch || !r.factsMatch))
   process.exitCode = 1;
