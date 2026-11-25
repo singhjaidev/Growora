@@ -176,20 +176,20 @@ test('gemini provider adapter calls SDK with structured schema, parses output an
         return {
           text: JSON.stringify(cases[0].fixture),
           usageMetadata: { promptTokenCount: 120, candidatesTokenCount: 85 },
-          model: 'gemini-2.5-flash',
+          model: 'gemini-3.5-flash-lite',
         };
       },
     },
   };
   const provider = geminiProvider(mockClient);
-  const result = await provider(cases[0].input, { ...config, model: 'gemini-2.5-flash' });
-  assert.equal(result.model, 'gemini-2.5-flash');
+  const result = await provider(cases[0].input, { ...config, model: 'gemini-3.5-flash-lite' });
+  assert.equal(result.model, 'gemini-3.5-flash-lite');
   assert.equal(result.inputTokens, 120);
   assert.equal(result.outputTokens, 85);
   assert.ok(result.latencyMs >= 0);
   assert.ok(capturedParams !== null);
   const params: { model?: string; config?: { responseMimeType?: string; maxOutputTokens?: number; temperature?: number } } = capturedParams;
-  assert.equal(params.model, 'gemini-2.5-flash');
+  assert.equal(params.model, 'gemini-3.5-flash-lite');
   assert.equal(params.config?.responseMimeType, 'application/json');
   assert.equal(params.config?.maxOutputTokens, 2000);
   assert.equal(params.config?.temperature, 0.1);

@@ -182,7 +182,7 @@ export function getAISettings(userId: string, workspaceId: string) {
     return {
       configured: Boolean(cfg),
       provider: cfg?.provider ?? (process.env.AI_PROVIDER || 'gemini'),
-      model: cfg?.model ?? (process.env.GEMINI_MODEL || 'gemini-2.5-flash'),
+      model: cfg?.model ?? (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'),
       globalPolicy: cfg?.policy ?? null,
       policy: policy ?? {
         workspaceId,

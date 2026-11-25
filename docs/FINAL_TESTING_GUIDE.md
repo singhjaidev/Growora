@@ -13,7 +13,7 @@ Prepared for the later user-led review. No manual acceptance testing by the user
 | 5 — Intelligence | Durable AI jobs, validated extraction boundary, explainable deterministic priority scoring, worker retries/limits/recovery, AI Insights, priority filtering, human acceptance/flagging, preserved analysis generations. |
 | 6 — Routing | Workspace policies, member eligibility/availability/specialties/capacity, five strategies, durable transactional routing, read-only preview, explicit reroute, automatic/manual source labels, review queue, history and aggregate metrics. Works without AI. |
 | 8 — Marketing Integration | Owner-controlled marketing destination (`/dashboard/settings/marketing`), real Solutions enquiry ingestion into PostgreSQL, Next.js 16.4.6 security upgrade, serialized disconnect race protection, retry safety, and visual regression tracking. |
-| 9 — Live AI & Evaluation | Google Gemini Developer API integration (`@google/genai`, `gemini-2.5-flash`), server-side decoupled provider, owner-controlled workspace opt-in (`/dashboard/settings/ai`), data minimization, prompt-injection defense, 32-case synthetic evaluation suite, per-workspace daily request and token accounting. |
+| 9 — Live AI & Evaluation | Google Gemini Developer API integration (`@google/genai`, `gemini-3.5-flash-lite`), server-side decoupled provider, owner-controlled workspace opt-in (`/dashboard/settings/ai`), data minimization, prompt-injection defense, 32-case synthetic evaluation suite, per-workspace daily request and token accounting. |
 
 The six marketing pages are separate from actual business data. Their demonstrations use browser-local sample data. Historical links to retired /app and /demo destinations were intentionally left broken at the user's earlier instruction. They are not current dashboard routes.
 
@@ -112,7 +112,7 @@ Production must set NODE_ENV=production, real DATABASE_URL and BETTER_AUTH_URL, 
 - Mail: SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, MAIL_FROM.
 - Optional trusted ingress: AUTH_CLIENT_IP_HEADER. Only use when ingress replaces the header and blocks direct origin access.
 - Local-only mail mode: GROWORA_LOCAL_INBOX (set by local launcher).
-- AI gate: AI_PROVIDER (default gemini), GEMINI_API_KEY, GEMINI_MODEL (default gemini-2.5-flash), AI_ENABLED, OPENAI_API_KEY, AI_MODEL, AI_PROCESSING_POLICY, AI_APPROVED_WORKSPACE_IDS.
+- AI gate: AI_PROVIDER (default gemini), GEMINI_API_KEY, GEMINI_MODEL (default gemini-3.5-flash-lite), AI_ENABLED, OPENAI_API_KEY, AI_MODEL, AI_PROCESSING_POLICY, AI_APPROVED_WORKSPACE_IDS.
 - AI limits: AI_TIMEOUT_MS, AI_MAX_OUTPUT_TOKENS, AI_MAX_ATTEMPTS, AI_CONCURRENCY, AI_DAILY_REQUEST_LIMIT.
 - Optional AI cost rates: AI_INPUT_USD_PER_MILLION, AI_OUTPUT_USD_PER_MILLION.
 - Browser tooling: PLAYWRIGHT_MODULE; most existing suites also support CHROME_PATH.

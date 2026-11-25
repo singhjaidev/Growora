@@ -31,7 +31,7 @@ export function configuration(
     ? 'openai'
     : 'gemini') as 'gemini' | 'openai';
   const key = env.GEMINI_API_KEY || env.OPENAI_API_KEY;
-  const model = env.GEMINI_MODEL || env.AI_MODEL || (env.GEMINI_API_KEY ? 'gemini-2.5-flash' : '');
+  const model = env.GEMINI_MODEL || env.AI_MODEL || (env.GEMINI_API_KEY ? 'gemini-3.5-flash-lite' : '');
   if (
     env.AI_ENABLED !== 'true' ||
     !key ||

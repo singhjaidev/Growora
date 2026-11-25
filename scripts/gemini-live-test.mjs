@@ -11,7 +11,7 @@ import { validateExtraction, score } from '../src/server/intelligence/contract.t
 nextEnv.loadEnvConfig(process.cwd(), process.env.NODE_ENV !== 'production');
 
 const apiKey = process.env.GEMINI_API_KEY;
-const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 
 console.log('=== GROWORA GEMINI LIVE INTEGRATION CHECK ===');
 
@@ -23,8 +23,8 @@ if (!apiKey || !apiKey.trim()) {
   console.log('2. Set the environment variable in your terminal or .env.local:');
   console.log('   PowerShell: $env:GEMINI_API_KEY="your-actual-api-key"');
   console.log('   Bash:       export GEMINI_API_KEY="your-actual-api-key"');
-  console.log('3. Set the model (optional, defaults to gemini-2.5-flash):');
-  console.log('   $env:GEMINI_MODEL="gemini-2.5-flash"');
+  console.log('3. Set the model (optional, defaults to gemini-3.5-flash-lite):');
+  console.log('   $env:GEMINI_MODEL="gemini-3.5-flash-lite"');
   console.log('4. Run this script again: node --experimental-strip-types scripts/gemini-live-test.mjs');
   console.log('');
   console.log('Note: Automated tests, mock unit tests and synthetic evaluations pass independently.');

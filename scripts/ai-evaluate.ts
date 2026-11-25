@@ -111,14 +111,14 @@ const summary = {
   averageLatencyMs: avgLatency,
   totalTokensProcessed: totalTokens,
   provider: config?.provider ?? 'gemini',
-  model: config?.model ?? 'gemini-2.5-flash',
+  model: config?.model ?? 'gemini-3.5-flash-lite',
 };
 
 const report = {
   mode: live ? 'LIVE_SYNTHETIC' : 'MOCKED_FIXTURES_NOT_MODEL_ACCURACY',
   timestamp: new Date().toISOString(),
   provider: config?.provider ?? 'gemini',
-  model: config?.model ?? 'gemini-2.5-flash',
+  model: config?.model ?? 'gemini-3.5-flash-lite',
   summary,
   cases: results.length,
   results,
