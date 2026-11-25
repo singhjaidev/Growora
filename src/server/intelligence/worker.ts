@@ -10,6 +10,10 @@ import {
 } from './contract.ts';
 import type { AIConfig } from './config.ts';
 import { createProvider, minimize, type Provider } from './provider.ts';
+import {
+  createNotificationRaw,
+  resolveWorkspaceOwnerRaw,
+} from '../notifications/raw.ts';
 async function transaction<T>(pool: Pool, fn: (c: PoolClient) => Promise<T>): Promise<T> {
   const c = await pool.connect();
   try {
@@ -186,6 +190,29 @@ export async function runOnce(
         'UPDATE lead_intelligence SET status=$2,updated_at=now() WHERE lead_id=$1 AND workspace_id=$3',
         [claim.lead_id, retry ? 'PENDING' : 'FAILED', claim.workspace_id],
       );
+      if (!retry) {
+        const leadRow = (
+          await c.query<{ assigned_to_user_id: string | null; customer_name: string }>(
+            'SELECT assigned_to_user_id, customer_name FROM lead WHERE id=$1 AND workspace_id=$2',
+            [claim.lead_id, claim.workspace_id],
+          )
+        ).rows[0];
+        const notifyUserId =
+          leadRow?.assigned_to_user_id ?? (await resolveWorkspaceOwnerRaw(c, claim.workspace_id));
+        if (notifyUserId) {
+          await createNotificationRaw(c, {
+            workspaceId: claim.workspace_id,
+            userId: notifyUserId,
+            eventType: 'AI_FAILED',
+            title: `AI analysis failed: ${leadRow?.customer_name ?? 'Lead'}`,
+            message: `Analysis failed after ${claim.attempts} attempts (${error.code}).`,
+            resourceType: 'LEAD',
+            resourceId: claim.lead_id,
+            link: `/dashboard/leads/${claim.lead_id}`,
+            dedupeKey: `ai_failed:${claim.lead_id}:${claim.generation}`,
+          });
+        }
+      }
       console.info(
         JSON.stringify({ event: 'ai.attempt', code: error.code, attempt: claim.attempts, retry }),
       );
@@ -217,6 +244,27 @@ export async function runOnce(
         "UPDATE lead_intelligence SET status='COMPLETED',score=$2,priority=$3,updated_at=now() WHERE lead_id=$1 AND workspace_id=$4",
         [claim.lead_id, scoring.value, scoring.label, claim.workspace_id],
       );
+      const leadRow = (
+        await c.query<{ assigned_to_user_id: string | null; customer_name: string }>(
+          'SELECT assigned_to_user_id, customer_name FROM lead WHERE id=$1 AND workspace_id=$2',
+          [claim.lead_id, claim.workspace_id],
+        )
+      ).rows[0];
+      const notifyUserId =
+        leadRow?.assigned_to_user_id ?? (await resolveWorkspaceOwnerRaw(c, claim.workspace_id));
+      if (notifyUserId) {
+        await createNotificationRaw(c, {
+          workspaceId: claim.workspace_id,
+          userId: notifyUserId,
+          eventType: 'AI_COMPLETED',
+          title: `AI analysis complete: ${leadRow?.customer_name ?? 'Lead'}`,
+          message: `Priority scored as ${scoring.label} (${scoring.value}/100).`,
+          resourceType: 'LEAD',
+          resourceId: claim.lead_id,
+          link: `/dashboard/leads/${claim.lead_id}`,
+          dedupeKey: `ai_completed:${claim.lead_id}:${claim.generation}`,
+        });
+      }
       await c.query(
         'UPDATE lead_ai_usage SET input_tokens=input_tokens+$1,output_tokens=output_tokens+$2 WHERE day=$3',
         [result.inputTokens ?? 0, result.outputTokens ?? 0, claim.usageDay],

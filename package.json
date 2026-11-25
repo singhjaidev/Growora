@@ -18,7 +18,9 @@
     "ai:worker": "node --experimental-strip-types scripts/ai-worker.ts",
     "ai:evaluate": "node --experimental-strip-types scripts/ai-evaluate.ts",
     "routing:worker": "node --experimental-strip-types scripts/routing-worker.ts",
-    "test:routing": "node --experimental-strip-types --test tests/routing.test.ts tests/routing.integration.ts"
+    "test:routing": "node --experimental-strip-types --test tests/routing.test.ts tests/routing.integration.ts",
+    "notifications:worker": "node --experimental-strip-types scripts/notification-worker.ts",
+    "test:notifications": "node --experimental-strip-types --test tests/notifications.test.ts tests/notifications.integration.ts"
   },
   "overrides": {
     "@esbuild-kit/core-utils": {

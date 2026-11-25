@@ -2,23 +2,28 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { LayoutGrid, UserRound, ShieldCheck, Menu, LogOut, ChevronDown } from 'lucide-react';
+import { LayoutGrid, UserRound, ShieldCheck, Menu, LogOut, ChevronDown, Bell, Clock } from 'lucide-react';
 import { Logo } from '@/components/ui';
 import s from './dashboard.module.css';
 import { Selector } from '@/components/workspace/forms';
 import type { listWorkspaces } from '@/server/workspace/access';
 import { Building2, Users, Settings, Sparkles } from 'lucide-react';
+import { NotificationBell } from '@/components/notifications/bell';
 
 const links = [
   { url: '/dashboard', label: 'Overview', icon: LayoutGrid },
   { url: '/dashboard/workspace', label: 'Workspace overview', icon: Building2 },
   { url: '/dashboard/team', label: 'Team', icon: Users },
-  { url: '/dashboard/settings/routing', label: 'Routing settings', icon: Settings },
   { url: '/dashboard/leads', label: 'Leads', icon: LayoutGrid },
+  { url: '/dashboard/follow-ups', label: 'Follow-ups', icon: Clock },
+  { url: '/dashboard/notifications', label: 'Notifications', icon: Bell },
+  { url: '/dashboard/settings/routing', label: 'Routing settings', icon: Settings },
   { url: '/dashboard/lead-forms', label: 'Enquiry forms', icon: Settings },
   { url: '/dashboard/settings/ai', label: 'AI Intelligence', icon: Sparkles },
   { url: '/dashboard/settings/workspace', label: 'Workspace settings', icon: Settings },
   { url: '/dashboard/settings/marketing', label: 'Website enquiries', icon: Settings },
+  { url: '/dashboard/settings/automation', label: 'Follow-up automation', icon: Clock },
+  { url: '/dashboard/settings/notifications', label: 'Notification preferences', icon: Bell },
   { url: '/dashboard/settings/profile', label: 'Account settings', icon: UserRound },
   { url: '/dashboard/settings/security', label: 'Security settings', icon: ShieldCheck },
 ];
@@ -93,6 +98,11 @@ export function DashboardShell({
             )
             .filter(
               (l) =>
+                l.url !== '/dashboard/settings/automation' ||
+                rows.some((w) => w.id === active && w.role === 'OWNER'),
+            )
+            .filter(
+              (l) =>
                 rows.length ||
                 !['/dashboard/team', '/dashboard/settings/workspace'].includes(l.url),
             )
@@ -113,18 +123,23 @@ export function DashboardShell({
       <div className={s.body}>
         <header className={s.bar}>
           <span>{links.find((l) => l.url === pathname)?.label}</span>
-          <details key={pathname} className={s.menu}>
-            <summary>
-              <span className={s.initial}>{name.slice(0, 1)}</span>
-              <span>{name}</span>
-              <ChevronDown size={15} />
-            </summary>
-            <div>
-              <Link href="/dashboard/settings/profile">Account settings</Link>
-              <Link href="/">Growora homepage</Link>
-              {signout}
-            </div>
-          </details>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <NotificationBell workspaceId={active} />
+            <details key={pathname} className={s.menu}>
+              <summary>
+                <span className={s.initial}>{name.slice(0, 1)}</span>
+                <span>{name}</span>
+                <ChevronDown size={15} />
+              </summary>
+              <div>
+                <Link href="/dashboard/notifications">Notifications</Link>
+                <Link href="/dashboard/settings/notifications">Notification preferences</Link>
+                <Link href="/dashboard/settings/profile">Account settings</Link>
+                <Link href="/">Growora homepage</Link>
+                {signout}
+              </div>
+            </details>
+          </div>
         </header>
         {error && <p role="alert">{error}</p>}
         <main id="main" className={s.main}>

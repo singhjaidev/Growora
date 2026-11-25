@@ -8,6 +8,7 @@ import { AIInsights } from '@/components/leads/insights';
 import { insights } from '@/server/intelligence/service';
 import { history } from '@/server/routing/service';
 import { RoutingLead, RoutingPreview } from '@/components/routing/forms';
+import { LeadFollowUpTasks } from '@/components/follow-ups/lead-tasks';
 import s from '@/components/dashboard/dashboard.module.css';
 import l from '@/components/leads/leads.module.css';
 const date = (v: Date) => new Date(v).toLocaleString('en-GB', { timeZone: 'UTC' }) + ' UTC';
@@ -89,6 +90,11 @@ export default async function Page({
         leadId={leadId}
         data={await insights(actor.id, active.id, leadId)}
       />
+      <LeadFollowUpTasks
+        workspaceId={active.id}
+        leadId={leadId}
+        assignees={data.assignees}
+      />
       <section className={s.panel}>
         <h2>Activity history</h2>
         <ol className={l.activity}>
@@ -102,7 +108,15 @@ export default async function Page({
                     ? `Status changed: ${a.before} → ${a.after}`
                     : a.action === 'MEMBER_REMOVED'
                       ? 'Assignment cleared after member removal'
-                      : `Assignment changed: ${a.beforeName ?? 'Unassigned'} → ${a.afterName ?? 'Unassigned'}`}
+                      : a.action === 'FOLLOW_UP_SCHEDULED'
+                        ? `Follow-up scheduled: "${a.after}"`
+                        : a.action === 'FOLLOW_UP_COMPLETED'
+                          ? 'Follow-up marked completed'
+                          : a.action === 'FOLLOW_UP_CANCELLED'
+                            ? 'Follow-up cancelled'
+                            : a.action === 'FOLLOW_UP_RESCHEDULED'
+                              ? 'Follow-up rescheduled'
+                              : `Assignment changed: ${a.beforeName ?? 'Unassigned'} → ${a.afterName ?? 'Unassigned'}`}
               <small>
                 {date(a.createdAt)} ·{' '}
                 {a.actor ?? (a.action === 'RECEIVED' ? 'Public submission' : a.action === 'AUTO_ASSIGNED' ? 'Routing worker' : 'Former team member')}

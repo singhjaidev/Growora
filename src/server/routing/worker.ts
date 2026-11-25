@@ -2,6 +2,10 @@ import type { Pool, PoolClient } from 'pg';
 import { randomUUID } from 'node:crypto';
 import { context } from './context.ts';
 import { evaluate, RoutingInputError, type Decision } from './engine.ts';
+import {
+  createNotificationRaw,
+  resolveWorkspaceAdminsRaw,
+} from '../notifications/raw.ts';
 async function tx<T>(pool: Pool, fn: (c: PoolClient) => Promise<T>) {
   const c = await pool.connect();
   try {
@@ -84,7 +88,34 @@ export async function runRoutingOnce(pool: Pool): Promise<boolean> {
           "INSERT INTO lead_activity(workspace_id,lead_id,action,after) VALUES($1,$2,'AUTO_ASSIGNED',$3)",
           [job.workspace_id, job.lead_id, decision.selectedId],
         );
+        await createNotificationRaw(c, {
+          workspaceId: job.workspace_id,
+          userId: decision.selectedId,
+          eventType: 'LEAD_ASSIGNED',
+          title: `Lead assigned to you: ${ctx.lead.subject}`,
+          message: `Enquiry "${ctx.lead.subject}" was automatically routed and assigned to you.`,
+          resourceType: 'LEAD',
+          resourceId: job.lead_id,
+          link: `/dashboard/leads/${job.lead_id}`,
+          dedupeKey: `routing_assigned:${job.lead_id}:${decision.selectedId}`,
+        });
       } else if (ctx.lead.routing_revision === job.revision) {
+        if (decision.outcome === 'REVIEW') {
+          const admins = await resolveWorkspaceAdminsRaw(c, job.workspace_id);
+          for (const adminId of admins) {
+            await createNotificationRaw(c, {
+              workspaceId: job.workspace_id,
+              userId: adminId,
+              eventType: 'ROUTING_REVIEW_REQUIRED',
+              title: `Routing review required: ${ctx.lead.subject}`,
+              message: `Lead "${ctx.lead.subject}" requires review: ${decision.reason}.`,
+              resourceType: 'LEAD',
+              resourceId: job.lead_id,
+              link: `/dashboard/leads/${job.lead_id}`,
+              dedupeKey: `routing_review:${job.lead_id}:${adminId}`,
+            });
+          }
+        }
         await c.query('UPDATE lead SET routing_state=$3 WHERE workspace_id=$1 AND id=$2', [
           job.workspace_id,
           job.lead_id,

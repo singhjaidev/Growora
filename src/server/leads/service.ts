@@ -19,6 +19,7 @@ import { lead, leadForm, leadActivity, leadReceipt } from './schema';
 import { id, revision, text, status, formFields, only, type Fields } from './validation';
 import { intelligence } from '@/server/intelligence/schema';
 import { priorities } from '@/server/intelligence/contract';
+import { createNotification } from '@/server/notifications/service';
 
 const scope = (workspaceId: string, userId: string, role: Role) =>
   and(
@@ -303,6 +304,18 @@ export async function mutate(action: string, userId: string, workspaceId: string
       actionName = 'STATUS_CHANGED';
       before = existing.status;
       after = next;
+      if (existing.assignedToUserId && existing.assignedToUserId !== userId) {
+        await createNotification(tx, {
+          workspaceId,
+          userId: existing.assignedToUserId,
+          eventType: 'LEAD_STATUS_CHANGED',
+          title: `Lead status updated: ${existing.customerName}`,
+          message: `Status changed from ${existing.status} to ${next}.`,
+          resourceType: 'LEAD',
+          resourceId: leadId,
+          link: `/dashboard/leads/${leadId}`,
+        });
+      }
     } else if (action === 'assign') {
       if (!leadPermissions[role].assign) return forbidden();
       const assignee = f.assignee === null ? null : text(f.assignee, 128);
@@ -327,6 +340,21 @@ export async function mutate(action: string, userId: string, workspaceId: string
       actionName = 'ASSIGNMENT_CHANGED';
       before = existing.assignedToUserId;
       after = assignee;
+      if (assignee && assignee !== userId) {
+        const isReassigned = Boolean(existing.assignedToUserId);
+        await createNotification(tx, {
+          workspaceId,
+          userId: assignee,
+          eventType: isReassigned ? 'LEAD_REASSIGNED' : 'LEAD_ASSIGNED',
+          title: isReassigned
+            ? `Lead reassigned to you: ${existing.customerName}`
+            : `New lead assigned to you: ${existing.customerName}`,
+          message: `Enquiry "${existing.subject}" has been assigned to you.`,
+          resourceType: 'LEAD',
+          resourceId: leadId,
+          link: `/dashboard/leads/${leadId}`,
+        });
+      }
     } else if (action === 'delete') {
       if (!leadPermissions[role].erase) return forbidden();
       await tx.delete(lead).where(and(eq(lead.workspaceId, workspaceId), eq(lead.id, leadId)));

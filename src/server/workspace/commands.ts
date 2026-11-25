@@ -5,6 +5,7 @@ import { user } from '@/server/auth/schema';
 import { permissions, mayAssign, mayManage } from '@/lib/workspace-policy';
 import { workspace, membership, invitation } from './schema';
 import { releaseAssignments } from '@/server/leads/service';
+import { createNotification } from '@/server/notifications/service';
 import {
   scoped,
   lockedWorkspace,
@@ -240,6 +241,23 @@ export async function redeem(action: 'challenge' | 'accept', actor: Actor, f: Fi
       .set({ closedAt: new Date(), codeHash: null, codeSession: null, codeExpires: null })
       .where(filter);
     await record(tx, ref.id, actor.id, 'invitation.accepted', i.id);
+    if (i.invitedBy) {
+      const [acceptedUser] = await tx
+        .select({ name: user.name, email: user.email })
+        .from(user)
+        .where(eq(user.id, actor.id));
+      await createNotification(tx, {
+        workspaceId: ref.id,
+        userId: i.invitedBy,
+        eventType: 'TEAM_INVITATION_ACCEPTED',
+        title: 'Team invitation accepted',
+        message: `${acceptedUser?.name || actor.email} accepted the invitation to join the workspace.`,
+        resourceType: 'WORKSPACE',
+        resourceId: ref.id,
+        link: '/dashboard/team',
+        dedupeKey: `invite_accepted:${i.id}`,
+      });
+    }
   });
   if (action === 'challenge') {
     try {

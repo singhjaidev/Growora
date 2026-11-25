@@ -1,6 +1,6 @@
-# Growora final testing guide — Phases 1–9
+# Growora final testing guide — Phases 1–10
 
-Prepared for the later user-led review. No manual acceptance testing by the user is claimed or requested during the audit. Phase 9 verification is complete; see [the Phase 9 report](PHASE_9_AI_INTEGRATION_REPORT.md). This guide describes the implemented application, including limitations; passing local automation is not a production-readiness certification.
+Prepared for the later user-led review. No manual acceptance testing by the user is claimed or requested during the audit. Phase 10 verification is complete; see [the Phase 10 report](PHASE_10_NOTIFICATIONS_AUTOMATION_REPORT.md). This guide describes the implemented application, including limitations; passing local automation is not a production-readiness certification.
 
 ## 1. What is implemented
 
@@ -14,6 +14,7 @@ Prepared for the later user-led review. No manual acceptance testing by the user
 | 6 — Routing | Workspace policies, member eligibility/availability/specialties/capacity, five strategies, durable transactional routing, read-only preview, explicit reroute, automatic/manual source labels, review queue, history and aggregate metrics. Works without AI. |
 | 8 — Marketing Integration | Owner-controlled marketing destination (`/dashboard/settings/marketing`), real Solutions enquiry ingestion into PostgreSQL, Next.js 16.4.6 security upgrade, serialized disconnect race protection, retry safety, and visual regression tracking. |
 | 9 — Live AI & Evaluation | Google Gemini Developer API integration (`@google/genai`, `gemini-3.5-flash-lite`), server-side decoupled provider, owner-controlled workspace opt-in (`/dashboard/settings/ai`), data minimization, prompt-injection defense, 32-case synthetic evaluation suite, per-workspace daily request and token accounting. |
+| 10 — Notifications & Follow-up Automation | Transactional outbox pattern, real-time unread bell badge and popover, dedicated notification center (`/dashboard/notifications`), user channel preferences (`/dashboard/settings/notifications`), follow-up task management (`/dashboard/follow-ups` & lead detail), durable notification worker (`scripts/notification-worker.ts`), and owner-controlled follow-up automation rules (A: uncontacted lead alert, B: upcoming task notice, C: overdue reminder, D: escalation to leadership) at `/dashboard/settings/automation`. |
 
 The six marketing pages are separate from actual business data. Their demonstrations use browser-local sample data. Historical links to retired /app and /demo destinations were intentionally left broken at the user's earlier instruction. They are not current dashboard routes.
 
@@ -44,10 +45,14 @@ Use the configured origin; local default is http://localhost:3000. Bracketed val
 | /dashboard/lead-forms | OWNER/ADMIN form management |
 | /enquiry/[publicFormId] | Anonymous customer enquiry form |
 | /dashboard/leads | Workspace lead list, search, status/assignment/priority/routing/retention filters |
-| /dashboard/leads/[leadId] | Original enquiry, controls, routing/AI insights and activity |
+| /dashboard/leads/[leadId] | Original enquiry, controls, routing/AI insights, follow-up tasks and activity |
+| /dashboard/follow-ups | Workspace-wide follow-up tasks board (status filters, done/cancel actions) |
+| /dashboard/notifications | Workspace notification center and filter controls |
 | /dashboard/settings/routing | OWNER/ADMIN policies, team profiles, simulation, metrics and history |
 | /dashboard/settings/ai | OWNER workspace AI provider activation, data policy and daily quotas |
 | /dashboard/settings/marketing | Site-owner marketing website destination configuration |
+| /dashboard/settings/notifications | User channel notification preferences (in-app & email) |
+| /dashboard/settings/automation | OWNER follow-up automation rules and overdue escalation configuration |
 | /robots.txt, /sitemap.xml | Marketing discovery metadata |
 | /opengraph-image, /icon.svg | Site preview/icon assets |
 
@@ -68,6 +73,8 @@ Private APIs require the existing session. Mutation requests require the exact c
 | /api/routing/[action] | GET settings, preview, history; POST policy, profile, reroute |
 | /api/marketing/settings | GET destination status/options; POST connect/disconnect destination |
 | /api/marketing/enquiry | GET active destination status; POST enquiry with UUID Idempotency-Key header |
+| /api/notifications/[action] | GET list, unread-count, preferences; POST read, read-all, preferences |
+| /api/follow-ups/[action] | GET tasks, task, automation; POST create, update, cancel, automation |
 
 Workspace details/team GET use id. Lead/intelligence/routing APIs use workspaceId; detail/preview use id for the lead. Lead list supports q, status, assigned, sort, review, priority, routing, page; detail uses activityPage. Routing settings GET supports page for members; history supports optional id and page. Dashboard routing settings use members/history pagination query parameters; lead detail routing pagination uses routingPage.
 
@@ -102,6 +109,7 @@ npm start
 # Separate supervised processes:
 npm run routing:worker
 npm run ai:worker
+npm run notifications:worker
 ```
 
 Production must set NODE_ENV=production, real DATABASE_URL and BETTER_AUTH_URL, secrets and mail configuration. Standalone workers load environment files; production routing refuses to fall back to local credentials. npm start alone does not start workers. Avoid creating duplicate ad-hoc workers when npm run dev already supervises them. The job protocol tolerates concurrent workers, but production needs deliberate process supervision.
@@ -127,6 +135,7 @@ npm run lint
 npm test
 npm run test:ai
 npm run test:routing
+npm run test:notifications
 npm run build
 npm run test:auth
 npm run ai:evaluate

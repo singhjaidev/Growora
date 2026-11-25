@@ -24,6 +24,7 @@ let cluster;
 let app;
 let intelligenceWorker;
 let routingWorker;
+let notificationWorker;
 let stage = 'initializing the development environment';
 
 async function localSetup() {
@@ -107,6 +108,11 @@ try {
     ['--experimental-strip-types', 'scripts/routing-worker.ts'],
     { env, stdio: 'inherit', windowsHide: true },
   );
+  notificationWorker = spawn(
+    process.execPath,
+    ['--experimental-strip-types', 'scripts/notification-worker.ts'],
+    { env, stdio: 'inherit', windowsHide: true },
+  );
   const [code] = await once(app, 'exit');
   process.exitCode = code ?? 0;
 } catch (error) {
@@ -118,6 +124,10 @@ try {
   );
   process.exitCode = 1;
 } finally {
+  if (notificationWorker && notificationWorker.exitCode === null) {
+    notificationWorker.kill();
+    await once(notificationWorker, 'exit');
+  }
   if (routingWorker && routingWorker.exitCode === null) {
     routingWorker.kill();
     await once(routingWorker, 'exit');
