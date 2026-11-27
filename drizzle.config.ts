@@ -9,6 +9,7 @@ export default defineConfig({
     './src/server/routing/schema.ts',
     './src/server/marketing/schema.ts',
     './src/server/notifications/schema.ts',
+    './src/server/crm/schema.ts',
   ],
   out: './migrations',
   dbCredentials: { url: process.env.DATABASE_URL ?? '' },

@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation';
 import { workspaceContext } from '@/server/workspace/context';
 import { WorkspaceError } from '@/server/workspace/access';
 import { list } from '@/server/leads/service';
+import { listTags } from '@/server/crm/tags';
+import { listSavedViews } from '@/server/crm/views';
+import { LeadInteractiveTable } from '@/components/leads/lead-table';
 import { leadStatuses } from '@/lib/lead-policy';
 import { priorities } from '@/server/intelligence/contract';
 import s from '@/components/dashboard/dashboard.module.css';
@@ -18,8 +21,17 @@ export default async function Page({
     query = new URLSearchParams();
   for (const [k, v] of Object.entries(raw)) if (typeof v === 'string') query.set(k, v);
   let data: Awaited<ReturnType<typeof list>>;
+  let tags: Awaited<ReturnType<typeof listTags>> = [];
+  let savedViews: Awaited<ReturnType<typeof listSavedViews>> = [];
   try {
-    data = await list(actor.id, active.id, query);
+    const [leadsData, tagsData, viewsData] = await Promise.all([
+      list(actor.id, active.id, query),
+      listTags(actor.id, active.id),
+      listSavedViews(actor.id, active.id),
+    ]);
+    data = leadsData;
+    tags = tagsData;
+    savedViews = viewsData;
   } catch (e) {
     if (e instanceof WorkspaceError)
       return (
@@ -119,48 +131,19 @@ export default async function Page({
           {data.total} {data.total === 1 ? 'enquiry' : 'enquiries'}
         </h2>
         {data.rows.length ? (
-          <div className={l.tableWrap}>
-            <table className={l.table}>
-              <thead>
-                <tr>
-                  {['Customer', 'Subject', 'Status', 'Assigned to', 'Received', 'AI priority'].map(
-                    (c) => (
-                      <th scope="col" key={c}>
-                        {c}
-                      </th>
-                    ),
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {data.rows.map((row) => (
-                  <tr key={row.id}>
-                    <td>
-                      <Link href={'/dashboard/leads/' + row.id}>{row.customerName}</Link>
-                    </td>
-                    <td>{row.subject}</td>
-                    <td>
-                      <span className={l.badge}>{row.status}</span>
-                    </td>
-                    <td>
-                      {row.assignedName ?? 'Unassigned'}
-                      <small>
-                        {row.assignmentOrigin} · {row.routingState}
-                      </small>
-                    </td>
-                    <td>
-                      {new Date(row.createdAt).toLocaleDateString('en-GB', { timeZone: 'UTC' })}
-                    </td>
-                    <td>
-                      {row.priority
-                        ? `${row.priority} · ${row.priorityScore}/100`
-                        : (row.aiStatus ?? 'Not analyzed')}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <LeadInteractiveTable
+            workspaceId={active.id}
+            rows={data.rows}
+            assignees={data.assignees}
+            tags={tags.map((t) => ({ id: t.id, name: t.name }))}
+            savedViews={savedViews.map((sv) => ({
+              id: sv.id,
+              name: sv.name,
+              filters: sv.filters as Record<string, unknown>,
+              isShared: sv.isShared,
+            }))}
+            canManage={data.canManage}
+          />
         ) : (
           <p>
             {query.size

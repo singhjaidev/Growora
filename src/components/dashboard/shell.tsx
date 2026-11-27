@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { LayoutGrid, UserRound, ShieldCheck, Menu, LogOut, ChevronDown, Bell, Clock } from 'lucide-react';
+import { LayoutGrid, UserRound, ShieldCheck, Menu, LogOut, ChevronDown, Bell, Clock, Contact, BarChart3, FileText, GitMerge } from 'lucide-react';
 import { Logo } from '@/components/ui';
 import s from './dashboard.module.css';
 import { Selector } from '@/components/workspace/forms';
@@ -15,7 +15,12 @@ const links = [
   { url: '/dashboard/workspace', label: 'Workspace overview', icon: Building2 },
   { url: '/dashboard/team', label: 'Team', icon: Users },
   { url: '/dashboard/leads', label: 'Leads', icon: LayoutGrid },
+  { url: '/dashboard/contacts', label: 'Contacts', icon: Contact },
+  { url: '/dashboard/companies', label: 'Companies', icon: Building2 },
   { url: '/dashboard/follow-ups', label: 'Follow-ups', icon: Clock },
+  { url: '/dashboard/duplicates', label: 'Duplicates', icon: GitMerge },
+  { url: '/dashboard/analytics', label: 'Analytics', icon: BarChart3 },
+  { url: '/dashboard/reports', label: 'Reports', icon: FileText },
   { url: '/dashboard/notifications', label: 'Notifications', icon: Bell },
   { url: '/dashboard/settings/routing', label: 'Routing settings', icon: Settings },
   { url: '/dashboard/lead-forms', label: 'Enquiry forms', icon: Settings },

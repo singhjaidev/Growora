@@ -1,0 +1,354 @@
+/* Growora CRM & Analytics Styles */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.headerBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.filters input,
+.filters select {
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #d3ded1;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 0.88rem;
+  color: #193d30;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid #d3ded1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.table th {
+  background: #f8faf6;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #d3ded1;
+  font-weight: 600;
+  color: #193d30;
+}
+
+.table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #edf2e7;
+  color: #2d3748;
+}
+
+.table tr:last-child td {
+  border-bottom: none;
+}
+
+.table tr:hover td {
+  background: #fbfdf9;
+}
+
+/* Tag Pills */
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.tagPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.tagRemoveBtn {
+  background: none;
+  border: none;
+  color: #ffffff;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+/* Timeline */
+.timelineFeed {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 1rem;
+  padding-left: 1.5rem;
+  border-left: 2px solid #d3ded1;
+}
+
+.timelineItem {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #d3ded1;
+  border-radius: 10px;
+  padding: 0.85rem 1.1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.timelineDot {
+  position: absolute;
+  left: calc(-1.5rem - 7px);
+  top: 1rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #193d30;
+  border: 2px solid #ffffff;
+}
+
+.timelineItemHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.timelineTitle {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #193d30;
+}
+
+.timelineDate {
+  font-size: 0.78rem;
+  color: #718096;
+}
+
+.timelineBody {
+  font-size: 0.88rem;
+  color: #4a5568;
+  line-height: 1.4;
+  white-space: pre-wrap;
+}
+
+.timelineActor {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 0.76rem;
+  color: #718096;
+}
+
+/* Notes Widget */
+.notesWidget {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.noteInputArea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.noteTextarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #d3ded1;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: #193d30;
+  resize: vertical;
+}
+
+.noteList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.noteCard {
+  background: #fbfdf9;
+  border: 1px solid #d3ded1;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+
+.noteCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.78rem;
+  color: #718096;
+  margin-bottom: 0.4rem;
+}
+
+.deleteBtn {
+  background: none;
+  border: none;
+  color: #b54728;
+  cursor: pointer;
+  font-size: 0.76rem;
+}
+
+/* KPI Summary Cards */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.kpiCard {
+  background: #ffffff;
+  border: 1px solid #d3ded1;
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.kpiLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #718096;
+}
+
+.kpiValue {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #193d30;
+}
+
+.kpiSub {
+  font-size: 0.78rem;
+  color: #4a5568;
+}
+
+/* Duplicates */
+.duplicateCluster {
+  border: 1px solid #d3ded1;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.duplicateHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.confidenceBadge {
+  background: #edf2e7;
+  color: #193d30;
+  font-weight: 700;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid #b7c9b8;
+}
+
+.sideBySide {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 768px) {
+  .sideBySide {
+    grid-template-columns: 1fr;
+  }
+}
+
+.leadColumn {
+  border: 1px solid #edf2e7;
+  border-radius: 8px;
+  padding: 1rem;
+  background: #fbfdf9;
+}
+
+/* Modal / Dialog */
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modalBox {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 1.75rem;
+  max-width: 540px;
+  width: 100%;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  border: 1px solid #d3ded1;
+}
+
+.formGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.formGrid label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #193d30;
+}
+
+.formGrid input,
+.formGrid select,
+.formGrid textarea {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d3ded1;
+  border-radius: 7px;
+  font-size: 0.88rem;
+}
+
+.modalActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}

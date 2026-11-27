@@ -8,6 +8,7 @@ import { intake, revision, type Fields } from './validation';
 import { intelligence, jobs } from '@/server/intelligence/schema';
 import { routingPolicy, routingJobs } from '@/server/routing/schema';
 import { checkBinding } from '@/server/marketing/destination';
+import { autoAssociateContact } from '@/server/crm/contacts';
 
 export const publicIdValid = (id: string) => /^[a-f0-9]{48}$/.test(id);
 export async function publicForm(publicId: string) {
@@ -84,6 +85,14 @@ export async function ingest(publicId: string, key: string, f: Fields, marketing
         reviewAt: form.retentionDays ? new Date(Date.now() + form.retentionDays * 86400000) : null,
       })
       .returning({ id: lead.id });
+    await autoAssociateContact(
+      tx,
+      form.workspaceId,
+      created.id,
+      data.customerName,
+      data.customerEmail,
+      data.customerPhone,
+    );
     await tx
       .insert(leadActivity)
       .values({ workspaceId: form.workspaceId, leadId: created.id, action: 'RECEIVED' });

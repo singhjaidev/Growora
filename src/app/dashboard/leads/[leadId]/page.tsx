@@ -9,6 +9,10 @@ import { insights } from '@/server/intelligence/service';
 import { history } from '@/server/routing/service';
 import { RoutingLead, RoutingPreview } from '@/components/routing/forms';
 import { LeadFollowUpTasks } from '@/components/follow-ups/lead-tasks';
+import { LeadNotesWidget } from '@/components/crm/notes';
+import { LeadTagsWidget } from '@/components/crm/tags';
+import { LeadCustomFieldsWidget } from '@/components/crm/fields';
+import { UnifiedTimelineWidget } from '@/components/crm/timeline';
 import s from '@/components/dashboard/dashboard.module.css';
 import l from '@/components/leads/leads.module.css';
 const date = (v: Date) => new Date(v).toLocaleString('en-GB', { timeZone: 'UTC' }) + ' UTC';
@@ -37,6 +41,15 @@ export default async function Page({
       <p className={s.kicker}>{active.name}</p>
       <h1>{row.subject}</h1>
       <p className={s.intro}>Received {date(row.createdAt)}</p>
+      {row.mergedIntoLeadId && (
+        <div style={{ background: '#fef2f2', border: '1px solid #f87171', borderRadius: '10px', padding: '1rem', color: '#991b1b', marginBottom: '1rem' }}>
+          <strong>Merged Record:</strong> This enquiry has been merged into primary lead{' '}
+          <Link href={`/dashboard/leads/${row.mergedIntoLeadId}`} style={{ fontWeight: 700, textDecoration: 'underline' }}>
+            #{row.mergedIntoLeadId.slice(0, 8)}
+          </Link>{' '}
+          on {row.mergedAt ? date(row.mergedAt) : 'earlier'}.
+        </div>
+      )}
       <section className={s.panel}>
         <h2>{row.customerName}</h2>
         <dl className={s.facts}>
@@ -48,6 +61,14 @@ export default async function Page({
             <dt>Phone</dt>
             <dd>{row.customerPhone || 'Not provided'}</dd>
           </div>
+          {row.contactId && (
+            <div>
+              <dt>CRM Contact</dt>
+              <dd>
+                <Link href={`/dashboard/contacts/${row.contactId}`}>View Contact Profile</Link>
+              </dd>
+            </div>
+          )}
           <div>
             <dt>Status</dt>
             <dd>{row.status}</dd>
@@ -95,6 +116,14 @@ export default async function Page({
         leadId={leadId}
         assignees={data.assignees}
       />
+      <LeadTagsWidget workspaceId={active.id} leadId={leadId} />
+      <LeadCustomFieldsWidget workspaceId={active.id} leadId={leadId} />
+      <LeadNotesWidget
+        workspaceId={active.id}
+        leadId={leadId}
+        currentUserId={actor.id}
+      />
+      <UnifiedTimelineWidget workspaceId={active.id} leadId={leadId} />
       <section className={s.panel}>
         <h2>Activity history</h2>
         <ol className={l.activity}>

@@ -1,4 +1,3 @@
-import 'server-only';
 import { and, eq, gt, isNull, count, asc } from 'drizzle-orm';
 import { getService } from '@/server/auth/service';
 import { user } from '@/server/auth/schema';
@@ -6,13 +5,8 @@ import { workspace, membership, invitation, audit } from './schema';
 import type { Role } from '@/lib/workspace-policy';
 type Db = ReturnType<typeof getService>['db'];
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
-export class WorkspaceError extends Error {
-  readonly status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
+import { WorkspaceError } from './error';
+export { WorkspaceError };
 export function deny(status: number, message: string): never {
   throw new WorkspaceError(status, message);
 }

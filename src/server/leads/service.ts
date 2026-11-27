@@ -130,6 +130,7 @@ export function list(userId: string, workspaceId: string, params: URLSearchParam
     const pattern = '%' + search.replace(/[\\%_]/g, '\\$&') + '%';
     const filter = and(
       scope(workspaceId, userId, role),
+      isNull(lead.mergedIntoLeadId),
       selected ? eq(lead.status, selected as LeadStatus) : undefined,
       search
         ? or(
@@ -228,6 +229,10 @@ export function detail(userId: string, workspaceId: string, leadId: string, acti
         reviewAt: lead.reviewAt,
         consentNotice: lead.consentNotice,
         source: leadForm.name,
+        contactId: lead.contactId,
+        companyId: lead.companyId,
+        mergedIntoLeadId: lead.mergedIntoLeadId,
+        mergedAt: lead.mergedAt,
       })
       .from(lead)
       .innerJoin(

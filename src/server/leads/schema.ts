@@ -67,6 +67,10 @@ export const lead = pgTable(
     routingRevision: integer('routing_revision').notNull().default(0),
     routingState: text('routing_state').notNull().default('MANUAL'),
     reviewAt: time('review_at'),
+    contactId: uuid('contact_id'),
+    companyId: uuid('company_id'),
+    mergedIntoLeadId: uuid('merged_into_lead_id'),
+    mergedAt: time('merged_at'),
     version: integer('version').notNull().default(1),
     ...dates(),
   },
@@ -86,6 +90,9 @@ export const lead = pgTable(
     index().on(t.sourceFormId),
     index().on(t.workspaceId, t.reviewAt),
     index().on(t.workspaceId, t.routingState, t.createdAt),
+    index().on(t.workspaceId, t.contactId),
+    index().on(t.workspaceId, t.companyId),
+    index().on(t.workspaceId, t.mergedIntoLeadId),
   ],
 );
 export const leadActivity = pgTable(

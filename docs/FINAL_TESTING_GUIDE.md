@@ -1,6 +1,6 @@
-# Growora final testing guide — Phases 1–10
+# Growora final testing guide — Phases 1–11
 
-Prepared for the later user-led review. No manual acceptance testing by the user is claimed or requested during the audit. Phase 10 verification is complete; see [the Phase 10 report](PHASE_10_NOTIFICATIONS_AUTOMATION_REPORT.md). This guide describes the implemented application, including limitations; passing local automation is not a production-readiness certification.
+Prepared for the later user-led review. No manual acceptance testing by the user is claimed or requested during the audit. Phase 11 verification is complete; see [the Phase 11 report](PHASE_11_CRM_ANALYTICS_REPORT.md). This guide describes the implemented application, including limitations; passing local automation is not a production-readiness certification.
 
 ## 1. What is implemented
 
@@ -15,6 +15,7 @@ Prepared for the later user-led review. No manual acceptance testing by the user
 | 8 — Marketing Integration | Owner-controlled marketing destination (`/dashboard/settings/marketing`), real Solutions enquiry ingestion into PostgreSQL, Next.js 16.4.6 security upgrade, serialized disconnect race protection, retry safety, and visual regression tracking. |
 | 9 — Live AI & Evaluation | Google Gemini Developer API integration (`@google/genai`, `gemini-3.5-flash-lite`), server-side decoupled provider, owner-controlled workspace opt-in (`/dashboard/settings/ai`), data minimization, prompt-injection defense, 32-case synthetic evaluation suite, per-workspace daily request and token accounting. |
 | 10 — Notifications & Follow-up Automation | Transactional outbox pattern, real-time unread bell badge and popover, dedicated notification center (`/dashboard/notifications`), user channel preferences (`/dashboard/settings/notifications`), follow-up task management (`/dashboard/follow-ups` & lead detail), durable notification worker (`scripts/notification-worker.ts`), and owner-controlled follow-up automation rules (A: uncontacted lead alert, B: upcoming task notice, C: overdue reminder, D: escalation to leadership) at `/dashboard/settings/automation`. |
+| 11 — Advanced CRM & Analytics | Unified CRM data model (Contacts & Companies with auto-linking), unified chronological activity timeline, internal collaboration notes with RBAC, color-coded tags, 6 custom field types (`TEXT`, `NUMBER`, `DATE`, `BOOLEAN`, `SELECT`, `MULTI_SELECT`), personal/shared saved views, transactional bulk operations, collision-based duplicate detection & safe merging, database-backed business analytics (volume, conversion funnel, follow-up SLA, team workload), and formula-injection-protected streaming CSV exports (`/dashboard/contacts`, `/dashboard/companies`, `/dashboard/analytics`, `/dashboard/reports`, `/dashboard/duplicates`). |
 
 The six marketing pages are separate from actual business data. Their demonstrations use browser-local sample data. Historical links to retired /app and /demo destinations were intentionally left broken at the user's earlier instruction. They are not current dashboard routes.
 
@@ -44,8 +45,15 @@ Use the configured origin; local default is http://localhost:3000. Bracketed val
 | /dashboard/team | Team, invitations and role controls |
 | /dashboard/lead-forms | OWNER/ADMIN form management |
 | /enquiry/[publicFormId] | Anonymous customer enquiry form |
-| /dashboard/leads | Workspace lead list, search, status/assignment/priority/routing/retention filters |
-| /dashboard/leads/[leadId] | Original enquiry, controls, routing/AI insights, follow-up tasks and activity |
+| /dashboard/leads | Workspace lead list, search, status/assignment/priority/routing/retention filters, saved views, and bulk actions |
+| /dashboard/leads/[leadId] | Original enquiry, controls, routing/AI insights, follow-up tasks, custom fields, tags, notes, merged banner, and timeline |
+| /dashboard/contacts | Workspace contacts directory with search and company association |
+| /dashboard/contacts/[contactId] | Contact profile, associated enquiries, notes, and activity timeline |
+| /dashboard/companies | Workspace company accounts directory |
+| /dashboard/companies/[companyId] | Company profile, associated contacts, and associated enquiries |
+| /dashboard/duplicates | Duplicate detection scanning, side-by-side comparison, and safe transactional merge |
+| /dashboard/analytics | Database-backed pipeline metrics, status funnels, follow-up SLAs, and team workload |
+| /dashboard/reports | Formula-injection-sanitized CSV exports for leads, contacts, companies, and analytics |
 | /dashboard/follow-ups | Workspace-wide follow-up tasks board (status filters, done/cancel actions) |
 | /dashboard/notifications | Workspace notification center and filter controls |
 | /dashboard/settings/routing | OWNER/ADMIN policies, team profiles, simulation, metrics and history |
@@ -75,6 +83,7 @@ Private APIs require the existing session. Mutation requests require the exact c
 | /api/marketing/enquiry | GET active destination status; POST enquiry with UUID Idempotency-Key header |
 | /api/notifications/[action] | GET list, unread-count, preferences; POST read, read-all, preferences |
 | /api/follow-ups/[action] | GET tasks, task, automation; POST create, update, cancel, automation |
+| /api/crm/[action] | GET contacts, contact, companies, company, notes, tags, custom-fields, saved-views, timeline, duplicates, analytics, export; POST contact-create, contact-update, contact-delete, company-create, company-update, company-delete, note-create, note-delete, tag-create, tag-delete, tag-set-lead, custom-field-create, custom-field-delete, custom-field-set-lead, saved-view-create, saved-view-delete, bulk, merge |
 
 Workspace details/team GET use id. Lead/intelligence/routing APIs use workspaceId; detail/preview use id for the lead. Lead list supports q, status, assigned, sort, review, priority, routing, page; detail uses activityPage. Routing settings GET supports page for members; history supports optional id and page. Dashboard routing settings use members/history pagination query parameters; lead detail routing pagination uses routingPage.
 
