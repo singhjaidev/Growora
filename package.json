@@ -13,6 +13,8 @@
     "test": "node --experimental-strip-types --test tests/domain.test.ts tests/body.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --env-file-if-exists=.env --env-file-if-exists=.env.local node_modules/drizzle-kit/bin.cjs migrate",
+    "db:migrate:prod": "node --experimental-strip-types scripts/migrate.ts",
+    "worker": "node --experimental-strip-types scripts/unified-worker.ts",
     "test:auth": "node --test tests/auth.integration.mjs",
     "test:ai": "node --experimental-strip-types --test tests/intelligence.test.ts tests/intelligence.integration.ts",
     "ai:worker": "node --experimental-strip-types scripts/ai-worker.ts",
@@ -21,7 +23,8 @@
     "test:routing": "node --experimental-strip-types --test tests/routing.test.ts tests/routing.integration.ts",
     "notifications:worker": "node --experimental-strip-types scripts/notification-worker.ts",
     "test:notifications": "node --experimental-strip-types --test tests/notifications.test.ts tests/notifications.integration.ts",
-    "test:crm": "node --experimental-strip-types --test tests/crm.test.ts tests/crm.integration.ts"
+    "test:crm": "node --experimental-strip-types --test tests/crm.test.ts tests/crm.integration.ts",
+    "test:reliability": "node --experimental-strip-types --test tests/health.test.ts tests/migration-backup.integration.ts"
   },
   "overrides": {
     "@esbuild-kit/core-utils": {
