@@ -19,7 +19,7 @@ export function IntegrationDirectory({ app = false }: { app?: boolean }) {
       <div className="integration-notice">
         <Plug size={20} />
         <p>
-          These are integration settings.{' '}
+          These are integration settings.{' '} 
           {app
             ? 'Connection controls save a local workspace state.'
             : 'Explore how Growora could fit into your existing workflow.'}{' '}
