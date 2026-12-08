@@ -1,0 +1,7 @@
+services:
+  growora:
+    build: .
+    container_name: growora
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
