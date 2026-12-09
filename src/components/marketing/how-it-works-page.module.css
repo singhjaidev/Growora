@@ -113,7 +113,7 @@
   font-weight: 650;
   text-decoration: none;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, transform 0.2s ease;
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
@@ -135,7 +135,7 @@
   font-weight: 550;
   text-decoration: none;
   border: 1px solid rgba(184, 245, 217, 0.25);
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .secondaryAction:hover {
@@ -152,11 +152,9 @@
   flex-wrap: wrap;
   gap: clamp(20px, 4vw, 48px);
   padding: 24px 32px;
-  background: rgba(8, 30, 24, 0.6);
+  background: rgba(8, 30, 24, 0.88);
   border: 1px solid rgba(184, 245, 217, 0.15);
   border-radius: 20px;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   max-width: 960px;
   margin: 0 auto;
 }
@@ -257,7 +255,7 @@
   background: #edf3f0;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .stageTabBtn:hover {
@@ -401,7 +399,7 @@
   font-size: 14px;
   font-weight: 650;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .navPrevBtn {

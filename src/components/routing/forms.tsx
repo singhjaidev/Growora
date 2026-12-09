@@ -345,7 +345,9 @@ export function RoutingLead({
     router = useRouter();
   useEffect(() => {
     if (state !== 'PENDING') return;
-    const timer = setInterval(() => router.refresh(), 5000);
+    const timer = setInterval(() => {
+      if (!document.hidden) router.refresh();
+    }, 5000);
     return () => clearInterval(timer);
   }, [state, router]);
   return (

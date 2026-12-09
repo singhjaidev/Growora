@@ -1,31 +1,38 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight } from 'lucide-react';
 import { Logo, Mark } from '@/components/ui';
-import { Closing } from './premium-homepage';
-import homeStyles from './premium-homepage.module.css';
+import { Closing } from './closing';
+import { SmoothScroll } from './smooth-scroll';
+import shellStyles from './shell.module.css';
 
 export { Closing as FinalCTA };
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const scrolledRef = useRef(false);
 
   useEffect(() => {
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setScrolled(window.scrollY > 20);
-          ticking = false;
-        });
-        ticking = true;
+    let rafId = 0;
+    const sync = () => {
+      rafId = 0;
+      const next = window.scrollY > 20;
+      if (next !== scrolledRef.current) {
+        scrolledRef.current = next;
+        setScrolled(next);
       }
     };
-    handleScroll();
+    const handleScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(sync);
+    };
+    sync();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   const navLinks = [
@@ -36,10 +43,12 @@ export function Header() {
   ];
 
   return (
-    <header className={`site-header ${homeStyles.header} ${scrolled ? homeStyles.headerScrolled : ''}`}>
+    <header
+      className={`site-header ${shellStyles.header} ${scrolled ? shellStyles.headerScrolled : ''}`}
+    >
       <div className="container nav-inner">
         <Logo />
-        <nav aria-label="Main navigation" className={homeStyles.simpleNav}>
+        <nav aria-label="Main navigation" className={shellStyles.simpleNav}>
           <Link href="/" aria-current={pathname === '/' ? 'page' : undefined}>
             Home
           </Link>
@@ -54,7 +63,7 @@ export function Header() {
           ))}
           <Link
             href="/how-it-works"
-            className={homeStyles.navCta}
+            className={shellStyles.navCta}
             aria-current={pathname === '/how-it-works' ? 'page' : undefined}
           >
             See how it works <ArrowUpRight size={15} />
@@ -76,8 +85,8 @@ export function Footer() {
   ];
 
   return (
-    <footer className={`footer ${homeStyles.footer}`}>
-      <div className={homeStyles.container}>
+    <footer className={`footer ${shellStyles.footer}`}>
+      <div className={shellStyles.container}>
         <div className="footer-top">
           <div>
             <Logo />
@@ -117,10 +126,10 @@ export function Footer() {
           </div>
         </div>
         {/* Big Growora Brand Wordmark (centered above copyright row) */}
-        <div className={homeStyles.footerBrandBlock} aria-hidden="true">
-          <div className={homeStyles.footerBrandWordmark}>
+        <div className={shellStyles.footerBrandBlock} aria-hidden="true">
+          <div className={shellStyles.footerBrandWordmark}>
             <span>growora</span>
-            <span className={homeStyles.footerBrandDot}>.</span>
+            <span className={shellStyles.footerBrandDot}>.</span>
           </div>
         </div>
         <div className="footer-bottom">
@@ -138,14 +147,13 @@ export function Footer() {
 }
 export function MarketingShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className={homeStyles.marketingShell}>
+    <div className={shellStyles.marketingShell}>
+      <SmoothScroll />
       <Header />
       <main id="main" className="marketing-main">
         {children}
       </main>
-      <div className={homeStyles.home}>
-        <Closing />
-      </div>
+      <Closing />
       <Footer />
     </div>
   );

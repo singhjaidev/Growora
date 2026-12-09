@@ -30,7 +30,7 @@
   background-color: #071B16;
   background-image:
     linear-gradient(180deg, rgba(7, 27, 22, 0.4) 0%, rgba(7, 27, 22, 0.05) 25%, rgba(7, 27, 22, 0.03) 65%, rgba(7, 27, 22, 0.22) 100%),
-    url('/images/hero-bg.png');
+    url('/images/hero-bg.webp');
   background-position: center top;
   background-size: cover;
   background-repeat: no-repeat;
@@ -48,9 +48,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #065f46;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(16, 185, 129, 0.28);
   box-shadow: 0 2px 10px rgba(7, 27, 22, 0.06);
   padding: 5px 14px;
@@ -103,9 +101,7 @@
   font-size: 13.5px;
   font-weight: 600;
   color: #14352b;
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(255, 255, 255, 0.9);
   padding: 4px 12px;
   border-radius: 9999px;
   border: 1px solid rgba(16, 185, 129, 0.16);
@@ -136,9 +132,7 @@
 .billing {
   display: inline-flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.94);
   padding: 5px;
   border-radius: 9999px;
   gap: 4px;
@@ -156,7 +150,7 @@
   border: 0;
   background: transparent;
   cursor: pointer;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .billing button[aria-pressed='true'] {
@@ -300,7 +294,7 @@
   border: 1px solid #071B16;
   margin-bottom: 28px;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .cardAction:hover {

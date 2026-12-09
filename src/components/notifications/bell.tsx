@@ -39,10 +39,17 @@ export function NotificationBell({ workspaceId }: { workspaceId?: string }) {
     }
 
     fetchUnread();
-    const interval = setInterval(fetchUnread, 30000);
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchUnread();
+    }, 30000);
+    const onVisible = () => {
+      if (!document.hidden) fetchUnread();
+    };
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       mounted = false;
       clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, [workspaceId]);
 

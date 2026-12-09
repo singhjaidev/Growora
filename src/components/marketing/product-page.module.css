@@ -127,7 +127,7 @@
   font-weight: 700;
   text-decoration: none;
   box-shadow: 0 4px 20px rgba(56, 189, 248, 0.35);
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
   border: 1px solid rgba(255, 255, 255, 0.4);
 }
 
@@ -150,7 +150,7 @@
   font-weight: 550;
   text-decoration: none;
   border: 1px solid rgba(148, 163, 184, 0.28);
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .secondaryAction:hover {
@@ -161,15 +161,13 @@
 
 /* Hero Stage Preview — Precision Technical Command Center */
 .heroBoardPreview {
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(15, 23, 42, 0.96);
   border: 1px solid rgba(56, 189, 248, 0.22);
   border-radius: 24px;
   padding: 24px;
   box-shadow:
     0 24px 60px -15px rgba(2, 6, 23, 0.75),
     0 0 35px rgba(56, 189, 248, 0.08);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   max-width: 1080px;
   margin: 0 auto;
 }
@@ -389,7 +387,7 @@
   background: #edf3f0;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .pillarTabBtn:hover {
@@ -664,7 +662,7 @@
   background: #f7faf8;
   cursor: pointer;
   text-align: left;
-  transition: all 0.25s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .simPickBtn:hover {

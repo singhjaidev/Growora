@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useEffect, useState, useCallback, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef, type ReactNode } from 'react';
 import { sampleLeads } from '@/data/demo';
 import { stages, type Lead } from '@/lib/domain';
 import { insertLead } from '@/lib/lead-store';
@@ -43,26 +43,27 @@ function valid(data: unknown): data is Lead[] {
   );
 }
 export function Providers({ children }: { children: ReactNode }) {
-  const [leads, setLeads] = useState<Lead[]>([]);
-  const records = useRef<Lead[]>([]);
+  const [leads, setLeads] = useState<Lead[]>(sampleLeads);
+  const records = useRef<Lead[]>(sampleLeads);
   const hydrated = useRef(false);
   const [activeLeadId, setActiveLeadId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [notice, setNotice] = useState('');
   useEffect(() => {
-    let initial = sampleLeads;
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (valid(parsed)) initial = parsed;
-        else setNotice('Saved workspace data could not be read. Workspace overview has been restored.');
+        if (valid(parsed)) {
+          records.current = parsed;
+          setLeads(parsed);
+        } else {
+          setNotice('Saved workspace data could not be read. Workspace overview has been restored.');
+        }
       }
     } catch {
       setNotice('Browser storage is unavailable. Changes will last for this visit.');
     }
-    records.current = initial;
-    setLeads(initial);
     hydrated.current = true;
     setReady(true);
   }, []);
@@ -89,13 +90,15 @@ export function Providers({ children }: { children: ReactNode }) {
       ),
     [commit],
   );
-  return (
-    <Context.Provider
-      value={{ leads, ready, notice, activeLeadId, addLead, updateLead, reset: () => { commit(sampleLeads); setActiveLeadId(null); } }}
-    >
-      {children}
-    </Context.Provider>
+  const reset = useCallback(() => {
+    commit(sampleLeads);
+    setActiveLeadId(null);
+  }, [commit]);
+  const value = useMemo(
+    () => ({ leads, ready, notice, activeLeadId, addLead, updateLead, reset }),
+    [leads, ready, notice, activeLeadId, addLead, updateLead, reset],
   );
+  return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 export function useLeads() {
   const value = useContext(Context);

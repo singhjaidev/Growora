@@ -22,7 +22,9 @@ export function AIInsights({
     result = job?.result;
   useEffect(() => {
     if (!current || !['PENDING', 'PROCESSING'].includes(current.status) || !data.configured) return;
-    const timer = setInterval(() => router.refresh(), 10000);
+    const timer = setInterval(() => {
+      if (!document.hidden) router.refresh();
+    }, 10000);
     return () => clearInterval(timer);
   }, [current, data.configured, router]);
   async function save(action: string, fields: Record<string, unknown> = {}) {
