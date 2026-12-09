@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect } from 'react';
-import { usePathname } from 'next/navigation';
 
 const DAMPING = 6.0;
 const WHEEL_MULTIPLIER = 1.15;
@@ -33,8 +32,6 @@ function normalizeDeltaY(event: WheelEvent): number {
 }
 
 export function SmoothScroll() {
-  const pathname = usePathname();
-
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (motion.matches) return;
@@ -42,6 +39,7 @@ export function SmoothScroll() {
     let reduced = false;
     let rafId = 0;
     let lastTime = 0;
+    let lastPath = window.location.pathname;
     let currentY = window.scrollY;
     let targetY = window.scrollY;
     let lastAppliedY = window.scrollY;
@@ -64,12 +62,23 @@ export function SmoothScroll() {
     };
 
     const measure = () => {
+      if (window.location.pathname !== lastPath) {
+        lastPath = window.location.pathname;
+        syncNow();
+      }
+
       maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       targetY = Math.max(0, Math.min(maxScroll, targetY));
       currentY = Math.max(0, Math.min(maxScroll, currentY));
     };
 
     const tick = (now: number) => {
+      if (window.location.pathname !== lastPath) {
+        lastPath = window.location.pathname;
+        syncNow();
+        return;
+      }
+
       const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60;
       lastTime = now;
 
@@ -112,6 +121,11 @@ export function SmoothScroll() {
 
       const delta = normalizeDeltaY(event);
       if (canScrollInternally(event.target, delta)) return;
+
+      if (window.location.pathname !== lastPath) {
+        lastPath = window.location.pathname;
+        syncNow();
+      }
 
       maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
       if (maxScroll <= 0) return;
@@ -173,7 +187,7 @@ export function SmoothScroll() {
       window.removeEventListener('hashchange', syncNow);
       motion.removeEventListener('change', onMotionChange);
     };
-  }, [pathname]);
+  }, []);
 
   return null;
 }
